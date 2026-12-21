@@ -33,8 +33,7 @@
         sessionStorage.removeItem(skeys[b]);
         removed.session++;
       }
-      // sessionStorage 는 이 탭 전용이므로 남은 세션 값도 함께 정리한다.
-      sessionStorage.clear();
+      // sessionStorage 도 접두사가 붙은 프리뷰 키만 삭제한다(다른 세션 키 보존).
     } catch (e) {}
     return removed;
   }

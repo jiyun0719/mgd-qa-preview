@@ -15,8 +15,13 @@
 
 ## 테스트 데이터 초기화
 
-1. 화면 왼쪽 아래 배지 `🧪 QA 프리뷰 · bdd8b89 · 테스트 저장소 분리됨` 옆의 **`🧹 테스트 데이터 초기화`** 버튼 클릭 → 프리뷰의 localStorage(`mgd_preview_bdd8b89_*`)·sessionStorage를 비우고 새로고침.
+1. 화면 왼쪽 아래 배지 `🧪 QA 프리뷰 · bdd8b89 · 테스트 저장소 분리됨` 옆의 **`🧹 테스트 데이터 초기화`** 버튼 클릭 → localStorage·sessionStorage 중 **`mgd_preview_bdd8b89_` 접두사가 붙은 키만** 비우고 새로고침(접두사 없는 다른 키는 보존).
 2. 또는 주소 뒤에 `?reset=1`을 붙여 접속: `https://jiyun0719.github.io/mgd-qa-preview/?reset=1` → 같은 초기화 후 주소에서 `reset=1`을 제거하고 정상 로드.
+
+## 수정 이력
+
+- **2026-12-21 P1 수정 (`v2`)**: `qa-preview.js` `clearPreviewStorage()`에서 `sessionStorage.clear()`를 제거하고 localStorage·sessionStorage 모두 **`mgd_preview_bdd8b89_` 접두사가 붙은 키만** 삭제하도록 변경했습니다. (이전 버전은 초기화 시 같은 출처의 접두사 없는 sessionStorage 키까지 삭제했습니다.)
+- 검증: `qa-preview.test.mjs`(Node 모의 저장소 단위 테스트) + 배포 URL Playwright 실접속(HTTP 200, 콘솔·페이지 오류 0, 비접두사 local/session 키 보존, 접두사 키 삭제 — 버튼·`?reset=1` 둘 다).
 
 ## bdd8b89에서 바뀐 것 (게임 로직 변경 없음)
 

@@ -1036,8 +1036,9 @@ function buildLighting(scene, W, M) {
   const hemi = new THREE.HemisphereLight(0xb9cddc, 0x2e2418, 0.26);
   scene.add(hemi);
   W.hemi = hemi;
-  // 실내 기본광 — 너무 어두워 매장이 갈색으로 죽던 문제(제보 26) 완화
-  scene.add(new THREE.AmbientLight(0xffeed6, 0.19));
+  // 실내 기본광 — 너무 어두워 매장이 갈색으로 죽던 문제(제보 26) 완화. 저사양 모드 밝기 보정(game.js applyLowSpecVisuals)이 참조한다
+  W.indoorAmb = new THREE.AmbientLight(0xffeed6, 0.19);
+  scene.add(W.indoorAmb);
   W.outdoorAmb = new THREE.AmbientLight(0xfff2e0, 0.42);
   scene.add(W.outdoorAmb);
 
@@ -1395,8 +1396,10 @@ function buildB1Escalator(scene, W, M) {
     W.addCollider(S.x1, S.x2, S.z1 + 0.5, S.z2 - 0.65, { floor: 0, tag: 'b1-stair-hole' });
     W.addCollider(S.x1 - 0.05, S.x1 + 0.42, S.z1 - 0.05, S.z1 + 0.5, { floor: 0, tag: 'b1-stair-edge' });
     W.addCollider(S.x2 - 0.42, S.x2 + 0.05, S.z1 - 0.05, S.z1 + 0.5, { floor: 0, tag: 'b1-stair-edge' });
-    W.addCollider(S.x1 - 0.05, S.x1 + 0.42, S.z2 - 0.65, S.z2 + 0.05, { floor: 0, tag: 'b1-stair-edge' });
-    W.addCollider(S.x2 - 0.42, S.x2 + 0.05, S.z2 - 0.65, S.z2 + 0.05, { floor: 0, tag: 'b1-stair-edge' });
+    // P2: 1F 남쪽(z2) 끝은 아래 B1 램프의 출구 쪽이다. 예전에는 이 자리에 폭 0.42m 의 b1-stair-edge 콜라이더를
+    //   좌우에 달아 1F→2F 에스컬레이터 하단 입구(폭 2m)의 자유 통행 폭을 약 0.5m로 좁혔다.
+    //   1F 쪽 측면 보호는 위 1F↔2F 램프의 escalator-side 콜라이더(±0.15m)가 이미 담당하므로 남쪽 가장자리 콜라이더를 뺀다.
+    //   (B1 레이어의 남쪽 출구 가장자리 콜라이더는 아래에 그대로 유지)
     // B1: 상단~머리 높이 확보 구간(z ≤ z1+5.05 ≈ 7.4m, 여유 1.9m)은 에스컬레이터 아래로 통행 가능 — 낮은 하단 구간만 막는다
     W.addCollider(S.x1 - 0.05, S.x2 + 0.05, S.z1 + 5.05, S.z2 - 0.55, { floor: -1, tag: 'b1-stair-hole' });
     W.addCollider(S.x1 - 0.05, S.x1 + 0.42, S.z2 - 0.55, S.z2 + 0.05, { floor: -1, tag: 'b1-stair-edge' });

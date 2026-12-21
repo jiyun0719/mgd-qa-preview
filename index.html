@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>My Grand Department · 마이 그랜드 디파트먼트</title>
+<meta name="description" content="작은 뷰티 코너에서 시작해 2층까지 넓혀가는 1인칭 3D 백화점 경영 시뮬레이션. 브랜드 입점, 직원 등급, 팝업, 타임세일까지." />
+<meta name="theme-color" content="#14120e" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23191713'/%3E%3Cpath d='M7 26V12l9-6 9 6v14z' fill='%23c9a45c'/%3E%3Cpath d='M12 26V17h8v9z' fill='%23191713'/%3E%3C/svg%3E" />
+<meta name="mgd-preview-version" content="bdd8b89" />
+<meta name="mgd-preview-storage-prefix" content="mgd_preview_bdd8b89_" />
+<link rel="stylesheet" href="css/style.css?v=20261220c" />
+</head>
+<body>
+<div id="app">
+  <canvas id="scene"></canvas>
+  <div id="grade"></div>
+  <div id="flash"></div>
+  <!-- P0: WebGL 컨텍스트 로스트 안내(복구 시도 중 / 실패 시 다시 불러오기) -->
+  <div id="ctxLost" class="hidden" role="alertdialog" aria-live="assertive" aria-label="그래픽 연결 복구 안내">
+    <div class="ctx-box">
+      <b id="ctxTitle">그래픽 연결이 끊겼습니다</b>
+      <span id="ctxMsg">복구를 시도하는 중입니다… 잠시만 기다려 주세요.</span>
+      <button id="ctxReload" type="button">다시 불러오기</button>
+    </div>
+  </div>
+
+  <!-- ================= HUD ================= -->
+  <div id="hud" class="hidden">
+    <div class="hud-top">
+      <div class="hud-line">
+        <div class="brand-block">
+          <div class="brand-line"><i class="live"></i><span id="storeNameHud">MAISON LUMIÈRE</span><em id="floorTag">1F · 뷰티</em></div>
+          <div class="day-line">
+            <span id="dayLabel">DAY 1</span><i class="sep"></i>
+            <span id="clockLabel">10:00</span><i class="sep"></i>
+            <span id="phaseTag">영업중</span>
+          </div>
+        </div>
+        <div class="stat-row">
+          <div class="stat money"><span class="k" data-i18n="money">잔고</span><b id="money">₩50,000</b></div>
+          <div class="stat pt"><span class="k" data-i18n="pt">평판 PT</span><b id="pt">0 PT</b></div>
+          <div class="stat small"><span class="k" data-i18n="prestige">고급도</span><b id="prestige">★ 1</b></div>
+          <div class="stat small"><span class="k" data-i18n="security">보안</span><b id="security">0%</b></div>
+        </div>
+        <button id="hudFold" class="hud-fold" title="칩·배지 접기/펼치기"><span id="hudFoldIco">⌃</span><em id="hudFoldDot" class="hidden"></em></button>
+      </div>
+      <div class="hud-strip" id="hudStrip">
+        <div id="questCard" class="quest-card hidden"></div>
+        <div class="zone-chips" id="zoneChips"></div>
+        <div id="seasonChip" class="season-chip"></div>
+        <div id="alertBar" class="alert-bar hidden"></div>
+      </div>
+    </div>
+
+    <div id="floorRail" class="floor-rail"></div>
+
+    <div id="floorPicker" class="panel floor-picker hidden"></div>
+
+    <div id="placeBar" class="place-bar hidden">
+      <div class="pb-left"><span class="pb-ico">▦</span><div><b id="placeName">배치</b><span id="placeHint">바닥을 클릭해 설치</span></div></div>
+      <div class="pb-right"><span id="placePrice">0</span><button id="placeCancel" class="mini-btn">취소 <kbd>Esc</kbd></button></div>
+    </div>
+
+    <div id="placeScope" class="place-scope hidden">
+      <span id="psIco">🚻</span><b id="psFloor">1F</b><em id="psName">RESTROOM</em>
+    </div>
+
+    <!-- d21: 마스터 모드 4계절 즉시 전환 (클릭 1번 · 숫자 1~4) -->
+    <div id="masterSeason" class="master-season hidden"></div>
+
+    <div class="hud-right">
+      <button id="btnOpen" class="ghost-btn biz-btn"><span>▶ 영업 오픈</span><kbd>O</kbd></button>
+      <button id="btnClose" class="ghost-btn"><span id="closeLabel">■ 영업 마감</span><kbd>⇧C</kbd></button>
+      <button id="btnSave" class="ghost-btn"><span id="saveLabel" data-i18n="save">저장</span><kbd>K</kbd></button>
+      <button id="btnTablet" class="ghost-btn"><span data-i18n="tablet">태블릿</span><kbd>Tab</kbd></button>
+      <button id="btnView" class="ghost-btn"><span>1인칭</span><kbd>V</kbd></button>
+      <button id="btnSale" class="ghost-btn sale-btn"><span data-i18n="sale">타임세일</span><kbd>T</kbd></button>
+      <button id="btnHelp" class="ghost-btn"><span data-i18n="help">도움말</span><kbd>F1</kbd></button>
+      <button id="btnSound" class="ghost-btn"><span id="soundLabel">소리 ON</span><kbd>M</kbd></button>
+      <!-- d19: 저사양 최적화 모드 토글 (그림자·해상도·반사·NPC 밀도 절감, localStorage 저장) -->
+      <button id="btnLowSpec" class="ghost-btn lowspec-btn" aria-pressed="false" title="저사양 최적화 모드 (그림자·해상도·반사·NPC 밀도 절감)"><span>저사양</span><kbd>L</kbd></button>
+    </div>
+
+    <div id="crosshair"><span class="ring"></span><span class="dot"></span></div>
+    <div id="hoverTag" class="hidden"><b id="hoverAction">상자 집기</b><span id="hoverNote"></span></div>
+
+    <div id="carryCard" class="hidden">
+      <span class="carry-ico" id="carryIco">🎁</span>
+      <div><b id="carryName">핸드크림 상자</b><span id="carryUnits">12개 남음</span></div>
+    </div>
+
+    <div id="checkoutBar" class="hidden">
+      <div class="co-left"><span class="co-dot"></span><b id="coTitle">계산 중</b><span id="coSub">벨트 위 상품을 클릭해 스캔</span></div>
+      <div class="co-right">
+        <span id="coGift" class="co-gift hidden">🎀 선물 포장 요청</span>
+        <span id="coWrap" class="co-wrap hidden">선물 포장 <b>ON</b></span>
+        <span class="co-total">₩<b id="coTotal">0</b></span>
+        <span class="co-keys">
+          <button id="coWrapBtn" class="co-chip" type="button" title="선물 포장 켜기/끄기 (G)"><kbd>G</kbd><span id="coWrapLbl">포장</span></button>
+          <button id="coCashBtn" class="co-chip co-pay" type="button" title="현금 결제 (F2)"><kbd>F2</kbd><span>현금</span></button>
+          <button id="coCardBtn" class="co-chip co-pay" type="button" title="카드 결제 (F3)"><kbd>F3</kbd><span>카드</span></button>
+        </span>
+      </div>
+    </div>
+
+    <div id="checkoutGuide" class="hidden">
+      <b id="cgTitle">💳 카운터 — 손님 계산 대기</b>
+      <span id="cgNote">바닥 '계산 위치' 마커에 서서 스캔·결제</span>
+    </div>
+
+    <div id="vipCard" class="vip-card hidden">
+      <div class="vc-head"><span class="vc-crown">👑</span><b id="vipTitle">VIP 퍼스널 쇼퍼</b></div>
+      <ul id="vipList" class="vc-list"></ul>
+      <div class="vc-foot" id="vipNote">요청 상품을 찾아 E로 전달하세요</div>
+    </div>
+
+    <div id="saleBanner" class="hidden"><b>TIME SALE</b><span>25% OFF · 마감 타임세일 진행 중</span></div>
+    <div id="openRunBanner" class="hidden"><b>🏃 OPEN RUN 예고</b><span>영업 오픈 10:00 · 정문 앞 오픈런 대기 5명</span></div>
+    <div id="popupBadge" class="hidden"></div>
+    <div id="hintBar"><span class="hint-ico">▸</span><span id="hintText">WASD 이동 · Shift 달리기 · Space 점프 · C 앉기 · E 상호작용 · Tab 태블릿</span></div>
+    <div id="toast"></div>
+    <div id="popups"></div>
+    <div id="comboMeter" class="combo-meter hidden" aria-live="polite"></div>
+  </div>
+
+  <!-- ================= 태블릿 ================= -->
+  <div id="tablet" class="panel hidden">
+    <div class="panel-head">
+      <div>
+        <div class="p-kicker">MY GRAND DEPARTMENT · STORE TABLET</div>
+        <h2 id="tabletTitle">매장 태블릿</h2>
+      </div>
+      <button id="closeTablet" class="close-btn" aria-label="닫기">✕</button>
+    </div>
+    <div class="panel-money">
+      <span data-i18n="money">잔고</span><b id="tabMoney">₩50,000</b>
+      <span>평판</span><b id="tabPt">0 PT</b>
+      <span data-i18n="prestige">고급도</span><b id="tabPrestige">★ 1</b>
+      <span data-i18n="security">보안</span><b id="tabSecurity">0%</b>
+    </div>
+    <div id="tabletTabs" class="tabs">
+      <button data-tab="order" class="active">발주</button>
+      <button data-tab="expand">확장</button>
+      <button data-tab="brand">브랜드</button>
+      <button data-tab="staff">직원</button>
+      <button data-tab="owner">사장님</button>
+      <button data-tab="restroom">화장실</button>
+      <button data-tab="place">배치</button>
+      <button data-tab="decor">꾸미기·보안</button>
+      <button data-tab="review">리뷰·별점</button>
+      <button data-tab="promo">프로모션</button>
+    </div>
+    <div id="tabBody" class="tab-body"></div>
+    <div class="panel-foot">
+      <label class="name-edit">백화점 상호 <input id="nameInput" maxlength="18" value="MAISON LUMIÈRE" /><button id="nameSave" class="mini-btn">변경</button></label>
+      <button id="tabSaveBtn" class="mini-btn">저장</button>
+      <button id="tabletClose2" class="ghost-btn">닫기 <kbd>Esc</kbd></button>
+    </div>
+  </div>
+
+  <!-- ================= 시작 화면 (메인 메뉴) ================= -->
+  <div id="startScreen">
+    <div class="start-bg"></div>
+    <div class="start-inner menu-inner">
+      <div class="start-kicker"><i></i>1인칭 3D 백화점 경영 · MY GRAND DEPARTMENT</div>
+      <h1>My Grand<span>Department</span></h1>
+      <p class="start-kr">마이 그랜드 디파트먼트</p>
+
+      <div class="menu-panel">
+        <button id="quickStart" class="quick-start"><b>▶ 바로 게임 시작</b><span>기본 설정으로 바로 매장을 엽니다</span></button>
+        <button id="menuNew" class="menu-item"><b data-i18n="newGame">새 게임 (지역·난이도 선택)</b><span data-i18n="newGameSub">백화점 이름을 정하고 5만 원으로 시작합니다</span></button>
+        <button id="resumeBtn" class="menu-item hidden"><b data-i18n="resume">이어하기</b><span id="saveInfo">저장된 매장 불러오기</span></button>
+        <button id="menuChar" class="menu-item"><b>사장님 캐릭터</b><span>피부 · 머리 · 의상 색과 체형 프리셋을 고릅니다</span></button>
+        <button id="menuSettings" class="menu-item"><b data-i18n="settings">환경설정</b><span data-i18n="settingsSub">화질 · 마우스 감도 · 소리</span></button>
+        <button id="menuQuit" class="menu-item"><b data-i18n="quit">나가기</b><span data-i18n="quitSub">저장하고 게임을 종료합니다</span></button>
+      </div>
+
+      <div id="modePicker" class="mode-picker hidden">
+        <div class="mp-head"><b>새 게임</b><button id="modeClose" class="close-btn">✕</button></div>
+        <label class="mp-name">세이브(플레이) 이름 <input id="storeNameInput" maxlength="18" value="1호점 플레이" /></label>
+        <div class="note" style="margin:-4px 0 10px">이 이름은 저장 목록에 표시됩니다. 백화점 간판 이름은 게임에 들어가 <b>Tab → 상호 변경</b>으로 언제든 바꿀 수 있습니다.</div>
+        <div class="mp-title" data-i18n="region">지역 선택</div>
+        <div class="mp-row region-row">
+          <button data-region="city" class="mode-card on"><b>도심 기본 지구</b><span>빌딩 스카이라인 · 차량·행인 기본</span></button>
+          <button data-region="town" class="mode-card"><b>지방 소도시</b><span>한적한 산·들·낮은 집 · 단골 상승</span></button>
+          <button data-region="plaza" class="mode-card"><b>분수 광장 (프리미엄)</b><span>넓은 앞마당 · 대형 분수대</span></button>
+        </div>
+        <div class="mp-title" data-i18n="difficulty">난이도</div>
+        <div class="mp-row diff-row">
+          <button data-diff="easy" class="mode-card"><b>쉬움</b><span>인내심 높음 · 도매 10% 할인 · 도난 적음</span></button>
+          <button data-diff="normal" class="mode-card on"><b>보통</b><span>기본 밸런스 · 50,000원 시작</span></button>
+          <button data-diff="hard" class="mode-card"><b>어려움</b><span>도매 상승 · 까다로운 손님 · 도난 증가</span></button>
+        </div>
+        <div class="mp-title" data-i18n="mode">플레이 모드</div>
+        <div class="mp-row">
+          <button data-mode="solo" class="mode-card on"><b>솔로</b><span>혼자 백화점을 운영합니다 · 바로 플레이</span></button>
+          <button data-mode="multi" class="mode-card"><b>멀티 (친구 초대)</b><span>같이 운영 · 준비 중</span></button>
+          <button data-mode="open" class="mode-card"><b>오픈 서버</b><span>공개 서버 · 준비 중</span></button>
+        </div>
+        <div id="inviteBox" class="invite hidden">
+          <div class="inv-row"><b>친구 초대 코드</b><code id="roomCode">------</code>
+            <button id="newCode" class="mini-btn">코드 발급</button>
+            <button id="copyCode" class="mini-btn">복사</button></div>
+          <div class="inv-row"><input id="joinCode" maxlength="6" placeholder="방 코드 6자리" /><button id="joinBtn" class="mini-btn">코드로 참가</button></div>
+        </div>
+        <div id="modeNote" class="mode-note">현재 정적 웹 데모에서는 <b>솔로</b> 모드만 실동작합니다. 멀티·오픈 서버는 전용 서버와 Unity/Steamworks 연동이 준비되면 열립니다.</div>
+        <button id="startBtn" class="cta small">솔로로 시작 <small>Enter</small></button>
+      </div>
+
+      <div id="loadNote" class="load-note">백화점을 짓는 중…</div>
+      <div class="lang-fab"><span>🌐</span><select id="langSel"></select></div>
+      <div class="start-foot">마우스 클릭으로 시점 고정 · ESC 설정/일시정지 · 드래그 회전 지원</div>
+    </div>
+  </div>
+
+  <!-- ================= 환경설정 · 일시정지 ================= -->
+  <div id="settingsPanel" class="panel hidden">
+    <div class="panel-head">
+      <div><div class="p-kicker">SETTINGS</div><h2 data-i18n="settings">환경설정</h2></div>
+      <button id="closeSettings" class="close-btn" aria-label="닫기">✕</button>
+    </div>
+    <div class="settings-body">
+      <div class="set-row"><b data-i18n="quality">그래픽 화질</b>
+        <div class="seg" id="qualitySeg">
+          <button data-q="low">저</button><button data-q="mid">중</button><button data-q="high">고</button>
+        </div>
+      </div>
+      <div class="set-row"><b>저사양 모드</b>
+        <label class="switch"><input id="lowSpecToggle" type="checkbox" /><span></span></label>
+      </div>
+      <div class="set-row"><b data-i18n="sens">마우스 감도</b>
+        <input id="sensRange" type="range" min="0.3" max="2.4" step="0.1" value="1" />
+        <span id="sensVal">1.0×</span>
+      </div>
+      <div class="set-row"><b data-i18n="volume">효과음 볼륨</b>
+        <input id="volRange" type="range" min="0" max="1" step="0.05" value="0.75" />
+        <span id="volVal">75%</span>
+      </div>
+      <div class="set-row"><b data-i18n="mute">음소거</b>
+        <label class="switch"><input id="muteToggle" type="checkbox" /><span></span></label>
+      </div>
+      <div class="set-row"><b data-i18n="language">언어</b>
+        <select id="langSel2" class="lang-select"></select>
+      </div>
+      <div class="set-actions" id="pauseActions">
+        <button id="pauseSave" class="mini-btn" data-i18n="save">저장</button>
+        <button id="pauseTitle" class="mini-btn" data-i18n="saveToTitle">저장하고 타이틀로</button>
+        <button id="pauseResume" class="mini-btn"><span data-i18n="continue">계속하기</span> <kbd>Esc</kbd></button>
+      </div>
+      <div class="invite hidden" id="pauseInvite">
+        <div class="inv-row"><b>친구 초대</b><code id="roomCode2">------</code>
+          <button id="newCode2" class="mini-btn">코드 발급</button>
+          <button id="copyCode2" class="mini-btn">복사</button></div>
+        <div class="inv-row"><input id="joinCode2" maxlength="6" placeholder="방 코드 6자리" /><button id="joinBtn2" class="mini-btn">참가</button></div>
+        <div class="note">정적 웹 데모라 실시간 멀티 동기화는 서버 연동 후 지원됩니다.</div>
+      </div>
+      <div class="note">설정은 이 브라우저에 자동 저장됩니다. 게임 중 <b>Esc</b>로 언제든 열 수 있습니다.</div>
+    </div>
+  </div>
+
+  <!-- ================= 도움말 ================= -->
+  <div id="helpPanel" class="panel hidden">
+    <div class="panel-head">
+      <div><div class="p-kicker">HOW TO PLAY</div><h2>조작 안내</h2></div>
+      <button id="closeHelp" class="close-btn" aria-label="닫기">✕</button>
+    </div>
+    <div class="help-body">
+      <div class="help-row"><kbd>W A S D</kbd><span>매장 안을 걷습니다. <b>Shift</b>로 빠르게.</span></div>
+      <div class="help-row"><kbd>마우스</kbd><span>시점 회전. 클릭하면 고정, ESC로 해제.</span></div>
+      <div class="help-row"><kbd>O / Shift+C</kbd><span>영업 오픈 / 영업 마감 — 영업 마감은 <b>Shift+C를 3초 안에 두 번</b> 누르거나 상단 [■ 영업 마감] 버튼으로 실행합니다. 마감하면 하루 정산 후 준비 모드로 돌아갑니다.</span></div>
+      <div class="help-row"><kbd>C</kbd><span>쪼그려 앉기 — 앉기/일어서기만 바꾸며, 영업 마감·정산과는 무관합니다.</span></div>
+      <div class="help-row"><kbd>K</kbd><span>저장 — 브라우저에 자동 저장됩니다. 시작 화면에서 이어하기.</span></div>
+      <div class="help-row"><kbd>E / 좌클릭</kbd><span>상자 집기 · 진열 · 계산대 벨트 상품 스캔(바닥 ‘계산 위치’ 마커에 서서 상품 클릭 또는 조준 후 E) · POS · 엘리베이터 층 선택.</span></div>
+      <div class="help-row"><kbd>층 레일</kbd><span>오른쪽 B2~5F 버튼 또는 엘리베이터 패널로 층을 이동합니다. 현재 층의 3D만 켜져 렉이 없습니다.</span></div>
+      <div class="help-row"><kbd>Tab → 화장실</kbd><span>남/여 변기·세면대를 1/3 → 2/3 → 3/3으로 확장하고 비데·드라이기·파우더룸·수유실·미화실을 개방합니다.</span></div>
+      <div class="help-row"><kbd>Tab → 배치</kbd><span>천장이 열린 3D 탑뷰에서 설치합니다. 초록 미리보기만 설치되고, 구역 밖·잠긴 칸은 빨간색으로 막힙니다.</span></div>
+      <div class="help-row"><kbd>Tab</kbd><span>태블릿 — 발주 · 구역/층 확장 · 브랜드 입점 · 직원 · 꾸미기/보안.</span></div>
+      <div class="help-row"><kbd>G</kbd><span>계산대에서 선물 포장 켜기/끄기. 요청 손님에게 해주면 팁+평판.</span></div>
+      <div class="help-row"><kbd>F2 / F3</kbd><span>현금 / 카드 결제.</span></div>
+      <div class="help-row"><kbd>T</kbd><span>피크타임 타임세일 — 15:00 이후 하루 1회, 45초간 손님 유입·구매 가속 + 전 품목 25% 할인. 종료 시 가격·간판 원복, 줄 선 손님은 진입 시점 단가로 결제.</span></div>
+      <div class="help-row"><kbd>👑 VIP</kbd><span>VIP 퍼스널 쇼퍼 요청 상품을 <b>E</b>로 전달해 완료하면 보상(₩·PT)과 특별 장식(VIP 샹들리에 · 골드 플랜터 · 축하 배너)이 해금됩니다. 태블릿 → 꾸미기에서 배치.</span></div>
+      <div class="help-row"><kbd>🏃 OPEN RUN</kbd><span>영업 오픈 전 정문 앞 광장에 오픈런 대기줄(5~8명)이 서면 예고 배너가 뜹니다. <b>O</b>로 영업을 열면 한꺼번에 돌진 입장해 한정·프리미엄 매대로 달려가고, 계산을 마치면 평판 +1~2 PT · 오픈런 보너스 매출이 붙습니다. 준비 시간 <b>R</b>키로 바로 소환(테스트).</span></div>
+      <div class="help-row"><kbd>F1 / M / Q</kbd><span>도움말 / 소리 / 들고 있는 상자 내려놓기.</span></div>
+      <div class="help-note">돈은 <b>발주·확장·직원</b>에, 평판 <b>PT</b>는 <b>브랜드 입점</b>에 씁니다. 구역을 열고 브랜드를 채워 매장을 완성하세요.</div>
+    </div>
+  </div>
+
+  <!-- ================= 마감 ================= -->
+  <div id="dayModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="m-kicker">DAY <b id="mDay">1</b> · 영업 마감</div>
+      <h2>일일 영수증 결산</h2>
+      <div class="modal-scroll">
+        <div id="mReceipt" class="receipt-wrap"></div>
+        <div id="mRank" class="rank-wrap"></div>
+        <div id="mQuest" class="quest-pick"></div>
+        <p id="mComment" class="m-comment">차분한 하루였습니다.</p>
+      </div>
+      <div class="m-actions">
+        <button id="orderNowBtn" class="cta small ghost" title="태블릿 발주 탭까지 바로 엽니다"><span data-i18n="orderNow">바로 발주 열기</span> <small>태블릿 · 발주</small></button>
+        <button id="nextDayBtn" class="cta small"><span data-i18n="nextDay">다음 날 열기</span> <small>Enter</small></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="qa-preview.js"></script>
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.js" } }
+</script>
+<script type="module" src="js/game.js"></script>
+</body>
+</html>

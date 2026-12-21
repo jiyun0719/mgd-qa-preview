@@ -1,0 +1,958 @@
+[
+ {
+  "file": "glass-jewelry-display-case.glb",
+  "source": "innerscene",
+  "title": "GEM - Jewelry Display Case",
+  "url": "https://www.innerscene.com/tools/library/3d-parts/gem-jewelry-display-case-9405030a",
+  "license": "CC0 1.0",
+  "mb": 2.36,
+  "tris": 17452,
+  "extensions": [
+   "KHR_materials_clearcoat",
+   "KHR_materials_transmission",
+   "KHR_materials_ior"
+  ]
+ },
+ {
+  "file": "wooden_display_shelves_01_1k.glb",
+  "source": "polyhaven",
+  "title": "Wooden Display Shelves 01",
+  "url": "https://polyhaven.com/a/wooden_display_shelves_01",
+  "license": "CC0 1.0",
+  "mb": 0.45,
+  "tris": 3174,
+  "extensions": []
+ },
+ {
+  "file": "steel_frame_shelves_03_1k.glb",
+  "source": "polyhaven",
+  "title": "Steel Frame Shelves 03",
+  "url": "https://polyhaven.com/a/steel_frame_shelves_03",
+  "license": "CC0 1.0",
+  "mb": 3.39,
+  "tris": 8396,
+  "extensions": []
+ },
+ {
+  "file": "modern_wooden_cabinet_1k.glb",
+  "source": "polyhaven",
+  "title": "Modern Wooden Cabinet",
+  "url": "https://polyhaven.com/a/modern_wooden_cabinet",
+  "license": "CC0 1.0",
+  "mb": 2.72,
+  "tris": 24976,
+  "extensions": []
+ },
+ {
+  "file": "island-display-table.glb",
+  "source": "innerscene",
+  "title": "Island display table with dummy phones and tablets, 1800 x 900 mm",
+  "url": "https://www.innerscene.com/tools/library/3d-parts/island-display-table-with-dummy-phones-and-tablets-1800-x-90-4d6fc2e6",
+  "license": "CC0 1.0",
+  "mb": 3.18,
+  "tris": 4332,
+  "extensions": [
+   "KHR_materials_specular"
+  ]
+ },
+ {
+  "file": "open-clothes-rail.glb",
+  "source": "innerscene",
+  "title": "Open clothes rail - Original Interior Furnishing",
+  "url": "https://www.innerscene.com/tools/library/3d-parts/open-clothes-rail-original-interior-furnishing-911481fb",
+  "license": "CC0 1.0",
+  "mb": 0.24,
+  "tris": 1804,
+  "extensions": []
+ },
+ {
+  "file": "grab3d-clothes-rack.glb",
+  "source": "grab3d",
+  "title": "Clothes Rack",
+  "url": "https://grab3d.com/models/furniture/clothes-rack/",
+  "license": "CC0 1.0",
+  "mb": 0.98,
+  "tris": 16244,
+  "extensions": []
+ },
+ {
+  "file": "ornate_mirror_01_1k.glb",
+  "source": "polyhaven",
+  "title": "Ornate Mirror 01",
+  "url": "https://polyhaven.com/a/ornate_mirror_01",
+  "license": "CC0 1.0",
+  "mb": 0.64,
+  "tris": 14246,
+  "extensions": []
+ },
+ {
+  "file": "dressing-table-mirror.glb",
+  "source": "mint",
+  "title": "Dressing Table Mirror",
+  "url": "https://mint.gg/free-3d-models/dressing-table-mirror",
+  "license": "CC0 1.0",
+  "mb": 1.25,
+  "tris": 19764,
+  "extensions": []
+ },
+ {
+  "file": "full-length-floor-mirror.glb",
+  "source": "mint",
+  "title": "Full Length Floor Mirror",
+  "url": "https://mint.gg/free-3d-models/full-length-floor-mirror",
+  "license": "CC0 1.0",
+  "mb": 1.4,
+  "tris": 18948,
+  "extensions": []
+ },
+ {
+  "file": "dress-form-mannequin.glb",
+  "source": "mint",
+  "title": "Dress Form Mannequin",
+  "url": "https://mint.gg/free-3d-models/dress-form-mannequin",
+  "license": "CC0 1.0",
+  "mb": 1.33,
+  "tris": 19054,
+  "extensions": []
+ },
+ {
+  "file": "perfume-bottle.glb",
+  "source": "grab3d",
+  "title": "Perfume Bottle",
+  "url": "https://grab3d.com/models/props/perfume-bottle/",
+  "license": "CC0 1.0",
+  "mb": 0.75,
+  "tris": 10768,
+  "extensions": []
+ },
+ {
+  "file": "lipstick.glb",
+  "source": "grab3d",
+  "title": "Lipstick",
+  "url": "https://grab3d.com/models/props/lipstick/",
+  "license": "CC0 1.0",
+  "mb": 1.8,
+  "tris": 6252,
+  "extensions": []
+ },
+ {
+  "file": "cosmetic-jar.glb",
+  "source": "grab3d",
+  "title": "Cosmetic Jar",
+  "url": "https://grab3d.com/models/props/cosmetic-jar/",
+  "license": "CC0 1.0",
+  "mb": 0.82,
+  "tris": 11292,
+  "extensions": []
+ },
+ {
+  "file": "pump-bottle.glb",
+  "source": "grab3d",
+  "title": "Pump Bottle",
+  "url": null,
+  "license": "CC0 1.0",
+  "mb": 0.78,
+  "tris": 11436,
+  "extensions": []
+ },
+ {
+  "file": "shampoo-bottle.glb",
+  "source": "grab3d",
+  "title": "Shampoo Bottle",
+  "url": null,
+  "license": "CC0 1.0",
+  "mb": 0.69,
+  "tris": 7520,
+  "extensions": []
+ },
+ {
+  "file": "cosmetic-squeeze-tube.glb",
+  "source": "mint",
+  "title": "Cosmetic Squeeze Tube",
+  "url": "https://mint.gg/free-3d-models/cosmetic-squeeze-tube",
+  "license": "CC0 1.0",
+  "mb": 1.12,
+  "tris": 19672,
+  "extensions": []
+ },
+ {
+  "file": "handbag.glb",
+  "source": "grab3d",
+  "title": "Handbag",
+  "url": "https://grab3d.com/models/props/handbag/",
+  "license": "CC0 1.0",
+  "mb": 0.58,
+  "tris": 8348,
+  "extensions": []
+ },
+ {
+  "file": "high-heels.glb",
+  "source": "grab3d",
+  "title": "High Heels",
+  "url": "https://grab3d.com/models/props/high-heels/",
+  "license": "CC0 1.0",
+  "mb": 0.92,
+  "tris": 13432,
+  "extensions": []
+ },
+ {
+  "file": "sneaker.glb",
+  "source": "grab3d",
+  "title": "Sneakers",
+  "url": "https://grab3d.com/models/props/sneaker/",
+  "license": "CC0 1.0",
+  "mb": 1.45,
+  "tris": 19838,
+  "extensions": []
+ },
+ {
+  "file": "shoe.glb",
+  "source": "grab3d",
+  "title": "Shoe",
+  "url": null,
+  "license": "CC0 1.0",
+  "mb": 1.53,
+  "tris": 19744,
+  "extensions": []
+ },
+ {
+  "file": "sunglasses.glb",
+  "source": "grab3d",
+  "title": "Sunglasses",
+  "url": "https://grab3d.com/models/props/sunglasses/",
+  "license": "CC0 1.0",
+  "mb": 0.91,
+  "tris": 10128,
+  "extensions": []
+ },
+ {
+  "file": "wristwatch.glb",
+  "source": "innerscene",
+  "title": "Dress watch 38 mm on leather strap",
+  "url": "https://www.innerscene.com/tools/library/3d-parts/dress-watch-38-mm-on-leather-strap-30442261",
+  "license": "CC0 1.0",
+  "mb": 0.36,
+  "tris": 4356,
+  "extensions": []
+ },
+ {
+  "file": "croissant_1k.glb",
+  "source": "polyhaven",
+  "title": "Croissant",
+  "url": "https://polyhaven.com/a/croissant",
+  "license": "CC0 1.0",
+  "mb": 2.0,
+  "tris": 1990,
+  "extensions": []
+ },
+ {
+  "file": "strawberry-layer-cake.glb",
+  "source": "mint",
+  "title": "Strawberry Layer Cake",
+  "url": "https://mint.gg/free-3d-models/strawberry-layer-cake",
+  "license": "CC0 1.0",
+  "mb": 1.43,
+  "tris": 19038,
+  "extensions": []
+ },
+ {
+  "file": "pasta-plate.glb",
+  "source": "grab3d",
+  "title": "Pasta Plate",
+  "url": "https://grab3d.com/models/food/pasta-plate/",
+  "license": "CC0 1.0",
+  "mb": 1.42,
+  "tris": 19832,
+  "extensions": []
+ },
+ {
+  "file": "sushi-set.glb",
+  "source": "grab3d",
+  "title": "Sushi Set",
+  "url": "https://grab3d.com/models/food/sushi-set/",
+  "license": "CC0 1.0",
+  "mb": 0.88,
+  "tris": 12420,
+  "extensions": []
+ },
+ {
+  "file": "ramen-bowl.glb",
+  "source": "grab3d",
+  "title": "Ramen Bowl",
+  "url": "https://grab3d.com/models/food/ramen-bowl/",
+  "license": "CC0 1.0",
+  "mb": 1.19,
+  "tris": 17152,
+  "extensions": []
+ },
+ {
+  "file": "wine_bottles_01_1k.glb",
+  "source": "polyhaven",
+  "title": "Wine Bottles 01",
+  "url": "https://polyhaven.com/a/wine_bottles_01",
+  "license": "CC0 1.0",
+  "mb": 3.82,
+  "tris": 28848,
+  "extensions": [
+   "KHR_materials_transmission"
+  ]
+ },
+ {
+  "file": "crusty-bread-loaf.glb",
+  "source": "mint",
+  "title": "Crusty Bread Loaf",
+  "url": "https://mint.gg/free-3d-models/crusty-bread-loaf",
+  "license": "CC0 1.0",
+  "mb": 2.19,
+  "tris": 19566,
+  "extensions": []
+ },
+ {
+  "file": "bread-roll.glb",
+  "source": "mint",
+  "title": "Bread Roll",
+  "url": "https://mint.gg/free-3d-models/bread-roll",
+  "license": "CC0 1.0",
+  "mb": 2.11,
+  "tris": 19742,
+  "extensions": []
+ },
+ {
+  "file": "apple-pie.glb",
+  "source": "mint",
+  "title": "Apple Pie",
+  "url": "https://mint.gg/free-3d-models/apple-pie",
+  "license": "CC0 1.0",
+  "mb": 1.87,
+  "tris": 19100,
+  "extensions": []
+ },
+ {
+  "file": "cheesecake-slice.glb",
+  "source": "mint",
+  "title": "Cheesecake Slice",
+  "url": "https://mint.gg/free-3d-models/cheesecake-slice",
+  "license": "CC0 1.0",
+  "mb": 1.18,
+  "tris": 19878,
+  "extensions": []
+ },
+ {
+  "file": "flat-screen-tv.glb",
+  "source": "mint",
+  "title": "Flat Screen TV",
+  "url": "https://mint.gg/free-3d-models/flat-screen-tv",
+  "license": "CC0 1.0",
+  "mb": 1.17,
+  "tris": 19570,
+  "extensions": []
+ },
+ {
+  "file": "double-door-refrigerator.glb",
+  "source": "mint",
+  "title": "Double Door Refrigerator",
+  "url": "https://mint.gg/free-3d-models/double-door-refrigerator",
+  "license": "CC0 1.0",
+  "mb": 1.39,
+  "tris": 19400,
+  "extensions": []
+ },
+ {
+  "file": "front-load-washing-machine.glb",
+  "source": "mint",
+  "title": "Front Load Washing Machine",
+  "url": "https://mint.gg/free-3d-models/front-load-washing-machine",
+  "license": "CC0 1.0",
+  "mb": 1.05,
+  "tris": 18638,
+  "extensions": []
+ },
+ {
+  "file": "tower-air-purifier.glb",
+  "source": "innerscene",
+  "title": "Tower air purifier 220 x 220 x 600 mm",
+  "url": "https://www.innerscene.com/tools/library/3d-parts/tower-air-purifier-220-x-220-x-600-mm-7bcde330",
+  "license": "CC0 1.0",
+  "mb": 0.54,
+  "tris": 12372,
+  "extensions": []
+ },
+ {
+  "file": "wall-air-conditioner.glb",
+  "source": "mint",
+  "title": "Wall Air Conditioner",
+  "url": "https://mint.gg/free-3d-models/wall-air-conditioner",
+  "license": "CC0 1.0",
+  "mb": 1.11,
+  "tris": 19364,
+  "extensions": []
+ },
+ {
+  "file": "portable-speaker.glb",
+  "source": "mint",
+  "title": "Portable Speaker",
+  "url": "https://mint.gg/free-3d-models/portable-speaker",
+  "license": "CC0 1.0",
+  "mb": 2.51,
+  "tris": 19556,
+  "extensions": []
+ },
+ {
+  "file": "beige-three-seat-sofa.glb",
+  "source": "mint",
+  "title": "Beige Three-Seat Sofa",
+  "url": "https://mint.gg/free-3d-models/beige-three-seat-sofa",
+  "license": "CC0 1.0",
+  "mb": 1.71,
+  "tris": 19572,
+  "extensions": []
+ },
+ {
+  "file": "armchair_01_1k.glb",
+  "source": "polyhaven",
+  "title": "Arm Chair 01",
+  "url": "https://polyhaven.com/a/ArmChair_01",
+  "license": "CC0 1.0",
+  "mb": 0.73,
+  "tris": 5626,
+  "extensions": []
+ },
+ {
+  "file": "wooden_table_01_1k.glb",
+  "source": "polyhaven",
+  "title": "Wooden Table 01",
+  "url": "https://polyhaven.com/a/WoodenTable_01",
+  "license": "CC0 1.0",
+  "mb": 0.53,
+  "tris": 952,
+  "extensions": []
+ },
+ {
+  "file": "side_table_01_1k.glb",
+  "source": "polyhaven",
+  "title": "Side Table 01",
+  "url": "https://polyhaven.com/a/side_table_01",
+  "license": "CC0 1.0",
+  "mb": 0.48,
+  "tris": 2756,
+  "extensions": []
+ },
+ {
+  "file": "reed-diffuser.glb",
+  "source": "innerscene",
+  "title": "Quiet Scent - Home Accessory (Reed Diffuser)",
+  "url": "https://www.innerscene.com/tools/library/3d-parts/quiet-scent-home-accessory-645e5159",
+  "license": "CC0 1.0",
+  "mb": 0.74,
+  "tris": 9336,
+  "extensions": [
+   "KHR_materials_clearcoat",
+   "KHR_materials_transmission",
+   "KHR_materials_ior"
+  ]
+ },
+ {
+  "file": "ceramic_vase_01_1k.glb",
+  "source": "polyhaven",
+  "title": "Ceramic Vase 01",
+  "url": "https://polyhaven.com/a/ceramic_vase_01",
+  "license": "CC0 1.0",
+  "mb": 0.4,
+  "tris": 10296,
+  "extensions": []
+ },
+ {
+  "file": "large-terracotta-plant-pot.glb",
+  "source": "mint",
+  "title": "Large Terracotta Plant Pot",
+  "url": "https://mint.gg/free-3d-models/large-terracotta-plant-pot",
+  "license": "CC0 1.0",
+  "mb": 0.99,
+  "tris": 19238,
+  "extensions": []
+ },
+ {
+  "file": "glass-candle-jar.glb",
+  "source": "mint",
+  "title": "Glass Candle Jar",
+  "url": "https://mint.gg/free-3d-models/glass-candle-jar",
+  "license": "CC0 1.0",
+  "mb": 1.22,
+  "tris": 19716,
+  "extensions": []
+ },
+ {
+  "file": "tea_set_01_1k.glb",
+  "source": "polyhaven",
+  "title": "Tea Set 01",
+  "url": "https://polyhaven.com/a/tea_set_01",
+  "license": "CC0 1.0",
+  "mb": 2.17,
+  "tris": 40296,
+  "extensions": []
+ },
+ {
+  "file": "tea-cup-and-saucer.glb",
+  "source": "mint",
+  "title": "Tea Cup and Saucer",
+  "url": "https://mint.gg/free-3d-models/tea-cup-and-saucer",
+  "license": "CC0 1.0",
+  "mb": 1.32,
+  "tris": 19764,
+  "extensions": []
+ },
+ {
+  "file": "ceramic_pot_1k.glb",
+  "source": "polyhaven",
+  "title": "Ceramic Pot",
+  "url": "https://polyhaven.com/a/ceramic_pot",
+  "license": "CC0 1.0",
+  "mb": 1.56,
+  "tris": 3592,
+  "extensions": [
+   "KHR_materials_specular"
+  ]
+ },
+ {
+  "file": "throw_pillows_01_1k.glb",
+  "source": "polyhaven",
+  "title": "Throw Pillows 01",
+  "url": "https://polyhaven.com/a/throw_pillows_01",
+  "license": "CC0 1.0",
+  "mb": 1.14,
+  "tris": 6362,
+  "extensions": []
+ },
+ {
+  "file": "modern-floor-lamp.glb",
+  "source": "mint",
+  "title": "Modern Floor Lamp",
+  "url": "https://mint.gg/free-3d-models/modern-floor-lamp",
+  "license": "CC0 1.0",
+  "mb": 1.32,
+  "tris": 18784,
+  "extensions": []
+ },
+ {
+  "file": "hardcover-book.glb",
+  "source": "mint",
+  "title": "Hardcover Book",
+  "url": "https://mint.gg/free-3d-models/hardcover-book",
+  "license": "CC0 1.0",
+  "mb": 1.22,
+  "tris": 18688,
+  "extensions": []
+ },
+ {
+  "file": "composition-notebook.glb",
+  "source": "mint",
+  "title": "Composition Notebook",
+  "url": "https://mint.gg/free-3d-models/composition-notebook",
+  "license": "CC0 1.0",
+  "mb": 2.2,
+  "tris": 19116,
+  "extensions": []
+ },
+ {
+  "file": "ballpoint-pen.glb",
+  "source": "mint",
+  "title": "Ballpoint Pen",
+  "url": "https://mint.gg/free-3d-models/ballpoint-pen",
+  "license": "CC0 1.0",
+  "mb": 1.23,
+  "tris": 19024,
+  "extensions": []
+ },
+ {
+  "file": "plush-teddy-bear-white.glb",
+  "source": "mint",
+  "title": "Plush Teddy Bear White",
+  "url": "https://mint.gg/free-3d-models/plush-teddy-bear-white",
+  "license": "CC0 1.0",
+  "mb": 1.55,
+  "tris": 18762,
+  "extensions": []
+ },
+ {
+  "file": "black-baseball-cap.glb",
+  "source": "mint",
+  "title": "Black Baseball Cap",
+  "url": "https://mint.gg/free-3d-models/black-baseball-cap",
+  "license": "CC0 1.0",
+  "mb": 1.12,
+  "tris": 19438,
+  "extensions": []
+ },
+ {
+  "file": "wooden-chess-set.glb",
+  "source": "mint",
+  "title": "Wooden Chess Set",
+  "url": "https://mint.gg/free-3d-models/wooden-chess-set",
+  "license": "CC0 1.0",
+  "mb": 1.26,
+  "tris": 19212,
+  "extensions": [
+   "EXT_texture_webp"
+  ]
+ },
+ {
+  "file": "milk-carton.glb",
+  "source": "mint",
+  "title": "Milk Carton",
+  "url": "https://mint.gg/free-3d-models/milk-carton",
+  "license": "CC0 1.0",
+  "mb": 1.11,
+  "tris": 19186,
+  "extensions": []
+ },
+ {
+  "file": "egg-carton.glb",
+  "source": "mint",
+  "title": "Egg Carton",
+  "url": "https://mint.gg/free-3d-models/egg-carton",
+  "license": "CC0 1.0",
+  "mb": 1.48,
+  "tris": 19432,
+  "extensions": []
+ },
+ {
+  "file": "grab3d-salad-bowl.glb",
+  "source": "grab3d",
+  "title": "Salad Bowl",
+  "url": "https://grab3d.com/models/food/salad-bowl/",
+  "license": "CC0 1.0",
+  "mb": 1.19,
+  "tris": 19196,
+  "extensions": []
+ },
+ {
+  "file": "sesame-bagel.glb",
+  "source": "mint",
+  "title": "Sesame Bagel",
+  "url": "https://mint.gg/free-3d-models/sesame-bagel",
+  "license": "CC0 1.0",
+  "mb": 1.33,
+  "tris": 19400,
+  "extensions": []
+ },
+ {
+  "file": "escalator-realistic.glb",
+  "source": "grab3d",
+  "title": "Escalator (1 storey, 3m rise) — 게임용 가공: 경사·착지판 정규화, 지지기둥 제거, 딥그린·황동 재색",
+  "url": "https://grab3d.com/models/buildings/escalator/",
+  "license": "CC0 1.0",
+  "mb": 1.54,
+  "tris": 16275,
+  "extensions": []
+ },
+ {
+  "file": "deli-counter.glb",
+  "source": "3dassets",
+  "title": "Deli counter module with tray racks (Butcher's Shop and Deli Counter)",
+  "url": "https://3dassets.dev/assets/butchers-shop-and-deli-counter-deli-counter-module-384013c3",
+  "license": "CC0 1.0",
+  "mb": 0.07,
+  "tris": 1640,
+  "extensions": [
+   "KHR_mesh_quantization"
+  ]
+ },
+ {
+  "file": "refrigerated-display.glb",
+  "source": "3dassets",
+  "title": "Open Chiller (Supermarket Operations)",
+  "url": "https://3dassets.dev/assets/supermarket-operations-open-chiller-95bac66b",
+  "license": "CC0 1.0",
+  "mb": 0.01,
+  "tris": 96,
+  "extensions": [
+   "KHR_mesh_quantization"
+  ]
+ },
+ {
+  "file": "bread-shelf-bakery.glb",
+  "source": "grab3d",
+  "title": "Bakery Bread Shelf",
+  "url": "https://grab3d.com/models/furniture/bread-shelf-bakery/",
+  "license": "CC0 1.0",
+  "mb": 1.62,
+  "tris": 36580,
+  "extensions": []
+ },
+ {
+  "file": "upright-freezer.glb",
+  "source": "grab3d",
+  "title": "Upright Glass Door Freezer",
+  "url": "https://grab3d.com/models/furniture/upright-freezer/",
+  "license": "CC0 1.0",
+  "mb": 3.24,
+  "tris": 13899,
+  "extensions": [
+   "KHR_materials_emissive_strength"
+  ]
+ },
+ {
+  "file": "drink-cooler-outdoor.glb",
+  "source": "grab3d",
+  "title": "Retro Soda Cooler",
+  "url": "https://grab3d.com/models/props/drink-cooler-outdoor/",
+  "license": "CC0 1.0",
+  "mb": 1.31,
+  "tris": 18432,
+  "extensions": []
+ },
+ {
+  "file": "produce-display.glb",
+  "source": "grab3d",
+  "title": "Produce Display",
+  "url": "https://grab3d.com/models/furniture/produce-display/",
+  "license": "CC0 1.0",
+  "mb": 3.24,
+  "tris": 30481,
+  "extensions": []
+ },
+ {
+  "file": "vegetable-crate.glb",
+  "source": "grab3d",
+  "title": "Vegetable Crate",
+  "url": "https://grab3d.com/models/food/vegetable-crate/",
+  "license": "CC0 1.0",
+  "mb": 1.37,
+  "tris": 19664,
+  "extensions": []
+ },
+ {
+  "file": "apple-crate.glb",
+  "source": "grab3d",
+  "title": "Apple Crate",
+  "url": "https://grab3d.com/models/food/apple-crate/",
+  "license": "CC0 1.0",
+  "mb": 1.52,
+  "tris": 14933,
+  "extensions": []
+ },
+ {
+  "file": "dovetail-wooden-crate.glb",
+  "source": "mint",
+  "title": "Dovetail Wooden Crate",
+  "url": "https://mint.gg/free-3d-models/dovetail-wooden-crate",
+  "license": "CC0 1.0",
+  "mb": 0.41,
+  "tris": 5176,
+  "extensions": [
+   "EXT_texture_webp"
+  ]
+ },
+ {
+  "file": "wicker_basket_01_1k.glb",
+  "source": "polyhaven",
+  "title": "Wicker Basket 01",
+  "url": "https://polyhaven.com/a/wicker_basket_01",
+  "license": "CC0 1.0",
+  "mb": 2.6,
+  "tris": 22276,
+  "extensions": []
+ },
+ {
+  "file": "pastry-case.glb",
+  "source": "3dassets",
+  "title": "Refrigerated curved pastry case (Cafe, Bakery and Coffee Bar)",
+  "url": "https://3dassets.dev/assets/bakery-and-cafe-pastry-case-curved-refrigerated-e6eb3203",
+  "license": "CC0 1.0",
+  "mb": 0.11,
+  "tris": 2664,
+  "extensions": [
+   "KHR_mesh_quantization"
+  ]
+ },
+ {
+  "file": "cake-showcase.glb",
+  "source": "3dassets",
+  "title": "Refrigerated cake display cabinet (Cafe, Bakery and Coffee Bar)",
+  "url": "https://3dassets.dev/assets/bakery-and-cafe-cake-display-refrigerated-a04e6421",
+  "license": "CC0 1.0",
+  "mb": 0.08,
+  "tris": 1740,
+  "extensions": [
+   "KHR_mesh_quantization"
+  ]
+ },
+ {
+  "file": "bread-display-bay.glb",
+  "source": "3dassets",
+  "title": "Bread display bay (Cafe, Bakery and Coffee Bar)",
+  "url": "https://3dassets.dev/assets/bakery-and-cafe-bread-display-bay-b3d8b906",
+  "license": "CC0 1.0",
+  "mb": 0.05,
+  "tris": 1120,
+  "extensions": [
+   "KHR_mesh_quantization"
+  ]
+ },
+ {
+  "file": "wicker-basket-display.glb",
+  "source": "3dassets",
+  "title": "Wicker basket display stand (Cafe, Bakery and Coffee Bar)",
+  "url": "https://3dassets.dev/assets/bakery-and-cafe-wicker-basket-display-6195b24a",
+  "license": "CC0 1.0",
+  "mb": 0.14,
+  "tris": 2944,
+  "extensions": [
+   "KHR_mesh_quantization"
+  ]
+ },
+ {
+  "file": "bar-back-spirit.glb",
+  "source": "3dassets",
+  "title": "Back bar spirit shelf run (Bar, Pub and Brewery Taproom)",
+  "url": "https://3dassets.dev/assets/bar-pub-and-brewery-taproom-back-bar-spirit-shelf-run-6d07bb41",
+  "license": "CC0 1.0",
+  "mb": 0.15,
+  "tris": 3312,
+  "extensions": [
+   "KHR_mesh_quantization"
+  ]
+ },
+ {
+  "file": "bar-bottle-steps.glb",
+  "source": "3dassets",
+  "title": "Back bar bottle steps bay (Bar, Pub and Brewery Taproom)",
+  "url": "https://3dassets.dev/assets/bar-pub-and-brewery-taproom-back-bar-bottle-steps-24130f4e",
+  "license": "CC0 1.0",
+  "mb": 0.16,
+  "tris": 3556,
+  "extensions": [
+   "KHR_mesh_quantization"
+  ]
+ },
+ {
+  "file": "bar-wine-rack.glb",
+  "source": "3dassets",
+  "title": "Wine display rack (Bar, Pub and Brewery Taproom)",
+  "url": "https://3dassets.dev/assets/bar-pub-and-brewery-taproom-wine-display-rack-a0b85a44",
+  "license": "CC0 1.0",
+  "mb": 0.04,
+  "tris": 928,
+  "extensions": [
+   "KHR_mesh_quantization"
+  ]
+ },
+ {
+  "file": "bar-glass-run.glb",
+  "source": "3dassets",
+  "title": "Back bar glass shelf run (Bar, Pub and Brewery Taproom)",
+  "url": "https://3dassets.dev/assets/bar-pub-and-brewery-taproom-back-bar-glass-shelf-run-e3f9b54c",
+  "license": "CC0 1.0",
+  "mb": 0.14,
+  "tris": 2992,
+  "extensions": [
+   "KHR_mesh_quantization"
+  ]
+ },
+ {
+  "file": "bar-mirrored-bay.glb",
+  "source": "3dassets",
+  "title": "Back bar mirrored bay (Bar, Pub and Brewery Taproom)",
+  "url": "https://3dassets.dev/assets/bar-pub-and-brewery-taproom-back-bar-mirrored-bay-763bd24a",
+  "license": "CC0 1.0",
+  "mb": 0.13,
+  "tris": 2788,
+  "extensions": [
+   "KHR_mesh_quantization"
+  ]
+ },
+ {
+  "file": "bar-fridge-bay.glb",
+  "source": "3dassets",
+  "title": "Back bar bottle fridge bay (Bar, Pub and Brewery Taproom)",
+  "url": "https://3dassets.dev/assets/bar-pub-and-brewery-taproom-back-bar-fridge-bay-3b482c21",
+  "license": "CC0 1.0",
+  "mb": 0.16,
+  "tris": 3578,
+  "extensions": [
+   "KHR_mesh_quantization"
+  ]
+ },
+ {
+  "file": "glass-whiskey-bottle.glb",
+  "source": "mint",
+  "title": "Glass Whiskey Bottle",
+  "url": "https://mint.gg/free-3d-models/glass-whiskey-bottle",
+  "license": "CC0 1.0",
+  "mb": 1.25,
+  "tris": 19468,
+  "extensions": []
+ },
+ {
+  "file": "brown-beer-bottle.glb",
+  "source": "mint",
+  "title": "Brown Beer Bottle",
+  "url": "https://mint.gg/free-3d-models/brown-beer-bottle",
+  "license": "CC0 1.0",
+  "mb": 1.13,
+  "tris": 19488,
+  "extensions": []
+ },
+ {
+  "file": "champagne-flute.glb",
+  "source": "mint",
+  "title": "Champagne Flute",
+  "url": "https://mint.gg/free-3d-models/champagne-flute",
+  "license": "CC0 1.0",
+  "mb": 1.63,
+  "tris": 19974,
+  "extensions": []
+ },
+ {
+  "file": "gold-gift-box.glb",
+  "source": "mint",
+  "title": "Gold Gift Box",
+  "url": "https://mint.gg/free-3d-models/gold-gift-box",
+  "license": "CC0 1.0",
+  "mb": 1.31,
+  "tris": 19570,
+  "extensions": []
+ },
+ {
+  "file": "grab3d-champagne-ice-bucket.glb",
+  "source": "grab3d",
+  "title": "Champagne Ice Bucket",
+  "url": "https://grab3d.com/models/props/champagne-ice-bucket/",
+  "license": "CC0 1.0",
+  "mb": 0.91,
+  "tris": 14820,
+  "extensions": []
+ },
+ {
+  "file": "green-wine-bottle.glb",
+  "source": "mint",
+  "title": "Green Wine Bottle",
+  "url": "https://mint.gg/free-3d-models/green-wine-bottle",
+  "license": "CC0 1.0",
+  "mb": 0.97,
+  "tris": 19144,
+  "extensions": []
+ },
+ {
+  "file": "new-year-champagne-bottle.glb",
+  "source": "mint",
+  "title": "New Year Champagne Bottle",
+  "url": "https://mint.gg/free-3d-models/new-year-champagne-bottle",
+  "license": "CC0 1.0",
+  "mb": 1.24,
+  "tris": 19136,
+  "extensions": []
+ },
+ {
+  "file": "espresso-machine.glb",
+  "source": "3dassets",
+  "title": "Two group espresso machine (Cafe, Bakery and Coffee Bar)",
+  "url": "https://3dassets.dev/assets/bakery-and-cafe-espresso-machine-2-group-60882cf3",
+  "license": "CC0 1.0",
+  "mb": 0.29,
+  "tris": 6230,
+  "extensions": [
+   "KHR_mesh_quantization"
+  ]
+ }
+]

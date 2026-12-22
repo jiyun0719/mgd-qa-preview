@@ -1,14 +1,14 @@
 /* MGD-012 QA 프리뷰 전용 보조 스크립트 (게임 로직과 무관)
- *  - 버전: 4d6233c (feat/integration-mgd008-mgd009)
- *  - 저장소 분리: 모든 게임 저장 키는 'mgd_preview_4d6233c_' 접두사만 사용한다.
+ *  - 버전: 08fc141 (feat/integration-mgd008-mgd009)
+ *  - 저장소 분리: 모든 게임 저장 키는 'mgd_preview_08fc141_' 접두사만 사용한다.
  *    (GitHub Pages 프로젝트 페이지는 jiyun0719.github.io 원본을 공유하므로,
  *     라이브 게임 저장 키와는 접두사로 완전히 분리되며 이 스크립트는 접두사가 붙은 키만 지운다.)
  *  - 초기화: 상단 🧹 버튼 클릭 또는 URL 뒤에 ?reset=1 을 붙여 접속.
  */
 (function () {
   'use strict';
-  var PREVIEW_VERSION = '4d6233c';
-  var PREVIEW_PREFIX = 'mgd_preview_4d6233c_';
+  var PREVIEW_VERSION = '08fc141';
+  var PREVIEW_PREFIX = 'mgd_preview_08fc141_';
 
   function clearPreviewStorage() {
     var removed = { local: 0, session: 0 };

@@ -1,7 +1,7 @@
 // 백화점 건물(1F·2F·에스컬레이터·주차장·외부 도심)을 절차적으로 짓는다.
 import * as THREE from 'three';
 import * as TEX from './textures.js';
-import { L, STAIRS, EXP, ex, ez, spreadGroup, spreadRect, surfaceY, rampY, FACE_YAW, localToWorld, boothModule, shelfSpanLocal, floorY, floorOf, FLOORS, stripSpans, CEIL_HOLES, PRAMP, pRampY, B1_STAIRS, B1_HOLE, B1_HOLES, b1RampY, ELEV_CAB, REST_BLOCKS, EAST_WALL_FACE, FLOOR_BY_ID } from './layout.js';
+import { L, STAIRS, EXP, ex, ez, spreadGroup, spreadRect, surfaceY, rampY, FACE_YAW, localToWorld, boothModule, shelfSpanLocal, floorY, floorOf, FLOORS, stripSpans, CEIL_HOLES, PRAMP, pRampY, B1_STAIRS, B1_HOLE, B1_HOLES, b1RampY, ELEV_CAB, REST_BLOCKS, EAST_WALL_FACE, FLOOR_BY_ID, F1_STAGE_BARRIERS, F1_STAGE_FURNITURE } from './layout.js';
 import { BOOTHS, BY_ID, BRAND_BY_ID, DECOR, CCTV_SPOTS, POPUP_SPOT, buildItemMesh, productEffSize } from './products.js';
 import { mountGLB, onGLB, mountEscalatorGLB } from './glb.js';
 import { buildFloors, applyRestroomState, rectMinusHole, mergeStaticGroup } from './floors.js';
@@ -534,6 +534,9 @@ export function buildStore(scene, renderer) {
     r.group.position.set(r.def?.cx ?? r.group.position.x, wy - (fg.position.y || 0), r.def?.cz ?? r.group.position.z);
   }
   if (W.elevator) W.floorGroups['1F'].add(W.elevator);
+
+  // MGD-006 1F A안 — 1~4단계 가림막(16개)·단계 가구(16종). 기본 상태 = 1단계(가림막 전체 활성·가구 숨김)
+  buildF1Stage(scene, W, M);
 
   buildGLBFixtures(scene, W, M);
   tameEnvironment(scene);
@@ -1537,6 +1540,180 @@ function buildPartitions(scene, W, M) {
     //   1F↔B1 에스컬레이터(레이어 7·B1) 통행까지 막혀 버린다
     for (const c of stairP.colliders) c.floor = 0;
   }
+}
+
+/* ================= MGD-006 1F A안 — 1~4단계 가림막 · 단계 가구 =================
+   좌표·치수의 유일한 출처는 layout.js F1_STAGE_BARRIERS·F1_STAGE_FURNITURE (뮤즈 v2 권위값).
+   · 가림막 16개(1단계 12 · 3단계 4, 두께 0.08m) — until 단계 이상에서 철거(충돌 비활성 + 패널 제거)
+     비차단 2번: 2단계 해금 시 대기 회랑 측벽·z=13.5 전면(1단계 구간)까지 전부 철거(until: 2).
+   · 단계 가구 16종 — 해금 전 숨김·무충돌, 해금 시 표시 + 본체(body) AABB 만 콜라이더(접근 공간은 비충돌)
+   · 신규 GLB·신규 모델 0 — 기존 재질·프리미티브만 사용. bo_lum·bo_atelier 등 보존 자산은 건드리지 않는다. */
+function buildF1Stage(scene, W, M) {
+  const fg = (W.floorGroups && W.floorGroups['1F']) || scene;
+  const S = { current: 1, barriers: [], furniture: [] };
+  W.f1Stage = S;
+
+  // ── 가림막 (프로스트 패널 + 황동 레일·몰딩)
+  const panelMat = new THREE.MeshStandardMaterial({ color: 0xefe7d8, roughness: 0.5, metalness: 0.08, envMapIntensity: 0.7 });
+  const hoardMats = {
+    2: new THREE.MeshStandardMaterial({ map: TEX.hoardingTex('1F EXTENSION', 'NEXT STAGE · COMING SOON'), roughness: 0.55, metalness: 0.15, side: THREE.DoubleSide, envMapIntensity: 0.5 }),
+    4: new THREE.MeshStandardMaterial({ map: TEX.hoardingTex('1F LUXURY', '4TH STAGE · COMING SOON'), roughness: 0.55, metalness: 0.15, side: THREE.DoubleSide, envMapIntensity: 0.5 }),
+  };
+  for (const b of F1_STAGE_BARRIERS) {
+    const [x1, x2, z1, z2] = b.rect;
+    const w = x2 - x1, d = z2 - z1;
+    const len = Math.max(w, d), alongX = w >= d;
+    const g = new THREE.Group();
+    g.position.set((x1 + x2) / 2, 0, (z1 + z2) / 2);
+    fg.add(g);
+    // 하부 플린스 · 프로스트 패널 · 상단 황동 레일
+    addBox(g, w, 0.12, d, M.stoneTop, 0, 0.06, 0, { receive: false });
+    addBox(g, w, 2.28, d, panelMat, 0, 0.12 + 1.14, 0, { cast: false, receive: false });
+    addBox(g, alongX ? w : Math.max(w, 0.10), 0.045, alongX ? Math.max(d, 0.10) : d, M.brassDim, 0, 2.42, 0, { receive: false });
+    // 기둥 몰딩
+    const nMull = Math.max(1, Math.round(len / 1.9));
+    for (let i = 0; i <= nMull; i++) {
+      const t = i / nMull;
+      const px = alongX ? -w / 2 + w * t : 0, pz = alongX ? 0 : -d / 2 + d * t;
+      addBox(g, alongX ? 0.045 : Math.max(w, 0.10), 2.28, alongX ? Math.max(d, 0.10) : 0.045, M.brassDim, px, 0.12 + 1.14, pz, { receive: false });
+    }
+    // 긴 패널에만 양면 안내 시트 (짧은 구간은 패널만)
+    if (len >= 1.3) {
+      const hbW = Math.min(len - 0.12, 3.4), hbH = Math.min(1.7, hbW * 0.5);
+      const hbMat = hoardMats[b.until] || hoardMats[2];
+      for (const side of [1, -1]) {
+        const hb = plane(hbW, hbH, hbMat, { receive: false });
+        if (alongX) { hb.position.set(0, 1.28, side * (d / 2 + 0.006)); if (side < 0) hb.rotation.y = Math.PI; }
+        else { hb.position.set(side * (w / 2 + 0.006), 1.28, 0); hb.rotation.y = side > 0 ? Math.PI / 2 : -Math.PI / 2; }
+        g.add(hb);
+      }
+    }
+    const col = W.addCollider(x1, x2, z1, z2, { floor: 0, tag: 'f1stage-barrier-' + b.id, active: true, kind: 'f1stage-barrier' });
+    S.barriers.push({ id: b.id, section: b.section, until: b.until, rect: [x1, x2, z1, z2], group: g, colliders: [col] });
+  }
+
+  // ── 단계 가구 16종 (본체 중심 로컬 좌표로 프리미티브 조립)
+  const addCyl = (g, r, h, mat, x, y, z) => {
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 10), mat);
+    m.position.set(x, y, z); m.castShadow = false; m.receiveShadow = false; g.add(m); return m;
+  };
+  const frontSign = (g, dir, w, d, y, text) => {
+    const horiz = dir === '+z' || dir === '-z';
+    const sw = Math.min((horiz ? w : d) * 0.72, 1.5);
+    if (sw < 0.3) return;
+    const s = signPlane(sw, 0.17, text, null, { tone: 'light', glow: 0.35, px: 256 });
+    const e = 0.014;
+    if (dir === '+z') s.position.set(0, y, d / 2 + e);
+    else if (dir === '-z') { s.position.set(0, y, -d / 2 - e); s.rotation.y = Math.PI; }
+    else if (dir === '+x') { s.position.set(w / 2 + e, y, 0); s.rotation.y = Math.PI / 2; }
+    else { s.position.set(-w / 2 - e, y, 0); s.rotation.y = -Math.PI / 2; }
+    g.add(s);
+  };
+  for (const f of F1_STAGE_FURNITURE) {
+    const [x1, x2, z1, z2] = f.body;
+    const w = x2 - x1, d = z2 - z1, cx = (x1 + x2) / 2, cz = (z1 + z2) / 2;
+    const g = new THREE.Group();
+    g.position.set(cx, 0, cz);
+    g.visible = false;
+    fg.add(g);
+    // 접근 방향 (본체 중심 → 첫 접근 공간)
+    const a = f.access[0];
+    const dx = (a[0] + a[1]) / 2 - cx, dz = (a[2] + a[3]) / 2 - cz;
+    const adir = Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? '+x' : '-x') : (dz > 0 ? '+z' : '-z');
+    const title = f.kind === 'desk' ? 'CONSULTING' : f.kind === 'checkout' ? 'CHECKOUT F' : /bag/.test(f.id) ? 'LEATHER' : 'PERFUME';
+    if (f.kind === 'display') {
+      addBox(g, w, 0.82, d, M.walnut, 0, 0.41, 0);
+      addBox(g, w + 0.04, 0.05, d + 0.04, M.brassDim, 0, 0.845, 0, { receive: false });
+      addBox(g, w - 0.14, 0.02, d - 0.14, M.marblePlain, 0, 0.88, 0, { receive: false });
+      for (let i = 0; i < 3; i++) {
+        const px = (i - 1) * (w / 3.3);
+        addBox(g, 0.24, 0.26, Math.min(0.2, d - 0.14), [M.deepGreen, M.cloth, M.gold][i % 3], px, 1.02, 0, { receive: false, cast: false });
+      }
+      frontSign(g, adir, w, d, 0.7, title);
+    } else if (f.kind === 'counter' || f.kind === 'checkout') {
+      addBox(g, w, 0.9, d, M.walnut, 0, 0.45, 0);
+      addBox(g, w + 0.06, 0.05, d + 0.06, M.marblePlain, 0, 0.925, 0, { receive: false });
+      addBox(g, w + 0.02, 0.05, d + 0.02, M.brassDim, 0, 0.05, 0, { receive: false });
+      if (f.kind === 'checkout') {
+        // POS 모니터 (직원 쪽 = 접근 반대편)
+        const sx = adir === '-x' ? 0.12 : adir === '+x' ? -0.12 : 0;
+        const sz = adir === '-z' ? 0.12 : adir === '+z' ? -0.12 : 0;
+        addBox(g, sx ? 0.05 : 0.42, 0.3, sx ? 0.42 : 0.05, M.black, sx, 1.12, sz, { receive: false });
+      }
+      frontSign(g, adir, w, d, 0.55, title);
+    } else if (f.kind === 'tester') {
+      addBox(g, w, 0.86, d, M.marblePlain, 0, 0.43, 0);
+      addBox(g, w + 0.03, 0.04, d + 0.03, M.brass, 0, 0.88, 0, { receive: false });
+      const along = w >= d;
+      for (let i = -1; i <= 1; i++) {
+        const px = along ? i * (w / 3.4) : 0, pz = along ? 0 : i * (d / 3.4);
+        addCyl(g, 0.05, 0.16, M.glassCase, px, 0.98, pz);
+      }
+      // 중앙 유리 라이저 (거울·안내)
+      addBox(g, along ? w * 0.5 : 0.06, 0.34, along ? 0.06 : d * 0.5, M.glassCase, 0, 1.07, 0, { cast: false, receive: false });
+      frontSign(g, adir, w, d, 0.62, 'TESTER');
+    } else if (f.kind === 'showcase') {
+      addBox(g, w, 0.42, d, M.walnut, 0, 0.21, 0);
+      addBox(g, w + 0.03, 0.04, d + 0.03, M.brassDim, 0, 0.44, 0, { receive: false });
+      addBox(g, w - 0.04, 0.95, d - 0.04, M.glassCase, 0, 0.44 + 0.475, 0, { cast: false, receive: false });
+      addBox(g, w, 0.04, d, M.brass, 0, 1.41, 0, { receive: false });
+      const along = w >= d;
+      for (let i = -1; i <= 1; i += 2) {
+        const px = along ? i * (w / 4) : 0, pz = along ? 0 : i * (d / 4);
+        addBox(g, 0.16, 0.16, 0.14, i < 0 ? M.gold : M.deepGreen, px, 0.72, pz, { receive: false, cast: false });
+      }
+    } else if (f.kind === 'desk') {
+      addBox(g, w, 0.74, d, M.walnut, 0, 0.37, 0);
+      addBox(g, w + 0.05, 0.05, d + 0.05, M.marblePlain, 0, 0.765, 0, { receive: false });
+      addBox(g, w * 0.35, 0.04, Math.min(0.24, d * 0.5), M.paper, 0, 0.81, 0, { receive: false, cast: false });
+      frontSign(g, adir, w, d, 0.52, title);
+    }
+    const col = W.addCollider(x1, x2, z1, z2, { floor: 0, tag: 'f1stage-furn-' + f.id, active: false, kind: 'f1stage-furn' });
+    S.furniture.push({ id: f.id, stage: f.stage, name: f.name, kind: f.kind, body: [x1, x2, z1, z2], group: g, colliders: [col] });
+  }
+
+  /* 단계 적용 — stage 1..4 (실제 개방 단계). opts.animate 면 방금 개방된 가림막을 위로 들어올려 철거하고
+     새 가구를 팝업시킨다. 가림막·가구 콜라이더 활성 상태는 항상 여기서만 바뀐다. */
+  W.applyF1Stage = (stage, opts = {}) => {
+    const st = Math.max(1, Math.min(4, Math.round(Number(stage)) || 1));
+    const animate = !!opts.animate;
+    const prev = S.current || 1;
+    for (const b of S.barriers) {
+      const on = st < b.until;
+      for (const c of b.colliders) c.active = on;
+      if (on) {
+        b.group.visible = true;
+        b.group.position.y = 0;
+      } else if (b.group.visible) {
+        if (animate && prev < b.until && !b.group.userData.animating) {
+          b.group.userData.animating = true;
+          W.addAnim(0.85, (k) => { b.group.position.y = k * k * 3.2; }, () => { b.group.visible = false; b.group.position.y = 0; b.group.userData.animating = false; });
+        } else if (!b.group.userData.animating) { b.group.visible = false; b.group.position.y = 0; }
+      }
+    }
+    for (const f of S.furniture) {
+      const on = st >= f.stage;
+      for (const c of f.colliders) c.active = on;
+      if (on) {
+        if (!f.group.visible) {
+          f.group.visible = true;
+          if (animate) {
+            f.group.scale.set(1, 0.02, 1);
+            W.addAnim(0.5, (k) => { f.group.scale.y = 0.02 + k * 0.98; }, () => { f.group.scale.y = 1; });
+          } else f.group.scale.set(1, 1, 1);
+        }
+      } else { f.group.visible = false; f.group.scale.set(1, 1, 1); }
+    }
+    S.current = st;
+    W.navDirty = true;
+    return st;
+  };
+  W.f1StageInfo = () => ({
+    current: S.current,
+    barriers: S.barriers.map((b) => ({ id: b.id, section: b.section, until: b.until, rect: b.rect.slice(), active: b.colliders.every((c) => c.active !== false), visible: b.group.visible })),
+    furniture: S.furniture.map((f) => ({ id: f.id, stage: f.stage, name: f.name, kind: f.kind, body: f.body.slice(), visible: f.group.visible, active: f.colliders.every((c) => c.active !== false) })),
+  });
+  return S;
 }
 
 /* ================= 부스 전용 카운터 ================= */

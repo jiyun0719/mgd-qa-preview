@@ -6,7 +6,7 @@ import { Customer, Staff, Walker, makeCar, makePerson, poseHuman } from './actor
 import { preloadPeople, attachPerson, poseSkinned, setPlayerLook, buildPreviewModel, setArmDrop, PRESETS, normalizeLook, peopleReady, peopleLibInfo } from './people.js';
 import { GameAudio } from './audio.js';
 import { FloatingFX, ComboMeter } from './fx.js';
-import { L, STAIRS, nearestStair, rampY, inRamp, surfaceY, FLOORS, FLOOR_BY_ID, floorY, floorOf, PRAMP, inPRamp, inPRampLanding, B1_STAIR, B1_STAIRS, B1_HOLES, inB1Ramp, nearestB1Stair, b1RampY, ELEV_CAB, REST_BLOCKS, inRestBlock } from './layout.js';
+import { L, STAIRS, nearestStair, rampY, inRamp, surfaceY, FLOORS, FLOOR_BY_ID, floorY, floorOf, PRAMP, inPRamp, inPRampLanding, B1_STAIR, B1_STAIRS, B1_HOLES, inB1Ramp, nearestB1Stair, b1RampY, ELEV_CAB, REST_BLOCKS, inRestBlock, F1_STAGES, f1StageAt, f1StageGate, f1UnlockedStatus, resolveF1SaveState } from './layout.js';
 import { PRODUCTS, BY_ID, BRANDS, BRAND_BY_ID, BOOTHS, DECOR, CCTV_SPOTS, CCTV_PRICE, POPUPS, POPUP_SPOT, PRODUCT_GLB, productThumb, buildBeltProduct } from './products.js';
 import { preloadGLBs, glbInfo as glbStats, FIXTURE_KEYS, PRODUCT_KEYS, registerGLBFloorMap, glbFloorKeys, glbFloorMapInfo } from './glb.js';
 import { warnTex, KFONT, SFONT, skyTex, signTexAspect, drawPOS as drawPOSCanvas } from './textures.js';
@@ -26,7 +26,7 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false
 const HI_RATIO = Math.min(window.devicePixelRatio || 1, 1.5);
 // 모바일·터치 기기는 기본 '중' 화질 (블룸·그림자 부하를 줄여 60fps 확보)
 const IS_MOBILE = (typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches) || Math.min(window.innerWidth, window.innerHeight) < 820;
-const SETTINGS_KEY = 'mgd_preview_08fc141_grand-dept-settings-v1';
+const SETTINGS_KEY = 'mgd_preview_1bf41ad_grand-dept-settings-v1';
 const settings = { quality: AUTOMATED ? 'low' : (IS_MOBILE ? 'mid' : 'high'), sens: 1, volume: 0.75, muted: false, hudFold: false, lowSpec: false, lang: ((navigator.language || '').toLowerCase().startsWith('ko') ? 'ko' : 'en') };
 try {
   const raw = localStorage.getItem(SETTINGS_KEY);
@@ -146,8 +146,8 @@ if (!FONTS_READY && document.fonts && document.fonts.ready) {
   // 드물게 제한 시간 안에 못 받은 경우: 폰트가 도착하면 세션당 한 번만 새로고침해 텍스처를 다시 굽는다.
   document.fonts.ready.then(() => {
     try {
-      if (!sessionStorage.getItem('mgd_preview_08fc141_grand-dept-font-reload')) {
-        sessionStorage.setItem('mgd_preview_08fc141_grand-dept-font-reload', '1');
+      if (!sessionStorage.getItem('mgd_preview_1bf41ad_grand-dept-font-reload')) {
+        sessionStorage.setItem('mgd_preview_1bf41ad_grand-dept-font-reload', '1');
         location.reload();
       }
     } catch (e) {}
@@ -284,6 +284,8 @@ const G = {
   storeName: 'MAISON LUMIÈRE',
   saveName: '1호점 플레이',
   zones: { starter: true, fashion: false, food: true, floor2: false, floor3: false, floor4: false, floor5: false, b1: false },
+  // MGD-006 1F A안 — 1F 단계 확장 단일 권위(1..4). G.zones.fashion 은 여기서 파생되는 호환 플래그(이중 권위 금지)
+  f1Stage: 1, f1Legacy: null, f1LastTx: null,
   floors: { '1F': true, '2F': false, '3F': false, '4F': false, '5F': false, 'B1': false, 'B2': false },
   restrooms: {},
   season: 'spring',
@@ -355,6 +357,21 @@ const G = {
 };
 
 GAME.G = G;
+/* ================= MGD-006 1F A안 — 1F 단계 상태(단일 권위) =================
+   · G.f1Stage(1..4) + G.f1Legacy('fashion'|'starter'|null) → f1UnlockedStage() 가 실제 개방 단계.
+   · G.zones.fashion 은 f1UnlockedStage() >= 4 에서 파생되는 호환 플래그다(2F/B1 개방 조건은 현행 fashion 기준 유지).
+   · nav.l0Gate: 잠긴 단계 구역(인클레이브 밖 스타터·명품관)은 1F 통행 불가(pathfind inRegion). */
+function f1StageDef(stage) { return F1_STAGES[Math.max(0, Math.min(F1_STAGES.length - 1, (Number(stage) || 1) - 1))]; }
+function f1UnlockedStage() { return f1UnlockedStatus(G.f1Stage, G.f1Legacy); }
+function f1DeriveZones() { G.zones.fashion = f1UnlockedStage() >= 4; return G.zones.fashion; }
+function f1NextStage() { return Math.min(F1_STAGES.length, f1UnlockedStage() + 1); }
+function f1ApplyWorld(opts) {
+  const st = f1UnlockedStage();
+  if (W.applyF1Stage) W.applyF1Stage(st, opts || {});
+  return st;
+}
+nav.l0Gate = (x, z) => f1StageGate(x, z, f1UnlockedStage());
+nav.rebuild(W.colliders);
 const STATS_TEMPLATE = JSON.parse(JSON.stringify(G.stats));
 
 const STAFF_SPEC = {
@@ -956,6 +973,17 @@ function playerBlocked(x, z) {
   if (f === 0 && carBlocks(x, z)) return true;
   return false;
 }
+/* MGD-006: 잠긴 1F 단계 구역에 막혔을 때의 안내(5초 스로톨) */
+let f1GateNoticeAt = -99;
+function f1GateNotice(x, z) {
+  const st = f1StageAt(x, z);
+  if (!st || st <= f1UnlockedStage()) return;
+  if (G.time - f1GateNoticeAt < 5) return;
+  f1GateNoticeAt = G.time;
+  const def = f1StageDef(st);
+  toast(`<b>1F ${st}단계 구역</b>은 아직 잠금입니다 — 태블릿 &gt; 확장에서 계약하세요 (${fmt(def.cost)})`, 'warn');
+  if (audio.error) audio.error();
+}
 
 /* ================= 2F 잠금 게이트 ================= */
 function floor2Open() { return !!(G.floors['2F'] && G.zones.floor2); }
@@ -1016,6 +1044,8 @@ function updatePlayer(dt) {
     const nz = player.pos.z + wz * speed * dt;
     if (!playerBlocked(nx, player.pos.z)) player.pos.x = nx;
     if (!playerBlocked(player.pos.x, nz)) player.pos.z = nz;
+    // MGD-006: 잠긴 1F 단계 구역 경계에 부딪히면 안내(잔금·가림막은 다음 단계 확장으로 열림)
+    if (player.floor === 0 && (!f1StageGate(nx, player.pos.z, f1UnlockedStage()) || !f1StageGate(player.pos.x, nz, f1UnlockedStage()))) f1GateNotice(nx, nz);
     player.walkPhase += dt * speed * 2.4;
     player.stepAcc += dt * speed;
     if (player.stepAcc > (sprint ? 0.95 : 0.75)) { player.stepAcc = 0; audio.step(); }
@@ -2044,15 +2074,17 @@ function boothAddUnits(boothId, pid, units) {
 /* ================= P0 공통 처리 구조 — 재고 반환 · 임시 보관 · 집계 ================= */
 function statsAdd(k, n) { G.stats[k] = (G.stats[k] || 0) + n; }
 /* 현금 지출 — 실제 잔고 변동을 원장에 기록하고 dayCashExpense(실제 현금 지출)로 집계 */
-function spendCash(kind, amount, note = '') {
+function spendCash(kind, amount, note = '', txId = null) {
   const amt = Math.max(0, Math.round(Number(amount) || 0));
   if (!amt) return 0;
   const actual = Math.min(G.money, amt);
   if (!actual) return 0;
-  Econ.recordCash(G, kind, -actual, note || kind);
-  G.money -= actual;
-  statsAdd('dayCashExpense', actual); statsAdd('cashExpense', actual);
-  return actual;
+  const applied = Econ.recordCash(G, kind, -actual, note || kind, txId);   // txId 중복·워터마크 차단 시 0
+  if (!applied) return 0;
+  const spent = -applied;
+  G.money -= spent;
+  statsAdd('dayCashExpense', spent); statsAdd('cashExpense', spent);
+  return spent;
 }
 /* 현금 유입(매출 외 보상·지원금 등) — opts.other 면 기타 보상(dayOtherIncome)으로 분리 집계 */
 function gainCash(kind, amount, note = '', opts = {}) {
@@ -4550,7 +4582,7 @@ function upgradeLounge(level) {
   updateHUD(true);
 }
 function hasExpansion(id) {
-  if (id === 'fashion') return G.zones.fashion;
+  if (id === 'fashion') return f1UnlockedStage() >= 4;   // MGD-006: 명품관(1F 4단계) 완료 시 개방 — 2F/B1 조건 현행 유지
   if (id === 'food') return G.zones.food;
   if (id === 'floor2') return G.zones.floor2;
   if (id === 'floor3') return G.zones.floor3;
@@ -4563,7 +4595,57 @@ function hasExpansion(id) {
   if (id === 'escalator') return !!G.transport.escalator;
   return false;
 }
+/* ================= MGD-006 1F A안 — 1~4단계 확장 거래 =================
+   · 단일 권위 G.f1Stage(1..4), 단계 비용은 layout.js F1_STAGES(잠정 0/10,000/15,000/10,000 = 35,000원)
+   · 고유 거래 ID(f1stage-dN-M) + 사전 검증 + spendCash 1회 + 실패 시 롤백(잔고·단계·파생 플래그·월드 원복)
+   · 이미 개방된 단계·순차 건너뛰기·잔고 부족은 상태 변경 전에 거절(중복 차감·재구매 0)
+   · 기존 fashion 보유 세이브는 단계 4 완료권을 무상 인정(legacy 'fashion') — 이 함수는 추가 청구를 하지 않는다.
+   · 공용 'fashion' 확장은 이 단계 거래로 위임한다(35,000원 일괄 차감 금지). */
+function buyF1Stage(stage) {
+  const st = Number(stage) | 0;
+  const def = F1_STAGES[st - 1];
+  if (!def) return false;
+  const un = f1UnlockedStage();
+  if (st <= un) return false;                                             // 이미 개방 — 재구매·중복 차감 0
+  if (st !== un + 1) { toast(`1F ${un + 1}단계를 먼저 확장하세요`, 'warn'); return false; }
+  if (G.money < def.cost) { toast('잔고가 부족합니다', 'warn'); return false; }
+  ensureInv();
+  const txId = Econ.nextTxId(G, 'f1stage');                                // 고유 거래 ID
+  if (!txId || (G.inv && G.inv.txSeen && G.inv.txSeen[txId])) return false;   // 사전 검증
+  const note = `1F ${st}단계 확장`;
+  const paid = spendCash('f1stage', def.cost, note, txId);                 // 차감 1회 + 현금 원장 기록
+  if (paid !== def.cost) return false;                                      // 차감 거절(중복·워터마크) → 변경 없음
+  const prev = { stage: G.f1Stage, legacy: G.f1Legacy, fashion: !!G.zones.fashion };
+  try {
+    G.f1Stage = st;
+    f1DeriveZones();                                                       // G.zones.fashion 은 파생 플래그
+    f1ApplyWorld({ animate: true });                                       // 가림막 철거·가구 표시·콜라이더 전환
+    if (W.setZoneLights) W.setZoneLights('fashion', !!G.zones.fashion);
+    rebuildNav();
+  } catch (e) {
+    // 적용 실패 롤백 — 잔고 환원 + 단계/파생 플래그/월드 상태 원복
+    try { G.f1Stage = prev.stage; G.f1Legacy = prev.legacy; G.zones.fashion = prev.fashion; } catch (e2) {}
+    if (paid > 0) {
+      try { Econ.applyCash(G, 'f1stage_rollback', paid, `${note} 실패 롤백`, txId + '-refund'); } catch (e2) {}
+      statsAdd('dayCashExpense', -paid); statsAdd('cashExpense', -paid);
+    }
+    try { f1ApplyWorld({ animate: false }); rebuildNav(); } catch (e2) {}
+    console.warn('[f1stage] rollback', e);
+    toast('1F 단계 확장 처리에 실패해 차감을 되돌렸습니다', 'warn');
+    updateHUD(true);
+    return false;
+  }
+  G.f1LastTx = { stage: st, txId, amount: paid, at: Date.now() };
+  markSaveNow();
+  audio.door();
+  toast(`<b>${def.label}</b> 개방 — ${fmt(def.cost)} 차감`);
+  updateHUD(true);
+  return true;
+}
 function buyExpansion(id) {
+  // MGD-006: 1F 명품관은 1~4단계 거래로만 연다(기존 35,000원 일괄 차감 경로 차단)
+  if (id === 'fashion' || id === 'f1') return buyF1Stage(f1NextStage());
+  if (typeof id === 'string' && id.startsWith('f1:')) return buyF1Stage(Number(id.slice(3)));
   const ex = EXPANSIONS[id];
   if (!ex) return;
   if (ex.requires) for (const r of ex.requires) if (!hasExpansion(r)) { toast('선행 조건이 필요합니다', 'warn'); return; }
@@ -5374,6 +5456,31 @@ function orderBrandAll(bid) {
   if (noBooth) toast(`${noBooth}종은 납품할 부스가 없습니다`, 'warn');
   updateHUD(true);
 }
+function f1StageCards() {
+  // MGD-006 1F A안 — 1~4단계 카드(1: 기본 오픈 / 구세이브 권리는 '기존 권리 보존'으로 표기)
+  const un = f1UnlockedStage();
+  return F1_STAGES.map((def) => {
+    const st = def.stage;
+    const here = st <= un;
+    let badge = '';
+    let action = '';
+    if (st === 1) badge = '<span class="badge ok">기본 오픈</span>';
+    else if (here) badge = `<span class="badge ok">${(G.f1Legacy === 'starter' && st === 2) ? '기존 권리 보존' : '오픈'}</span>`;
+    else if (st === un + 1) {
+      badge = '<span class="badge">잠금</span>';
+      action = `<button data-exp="f1:${st}" ${G.money < def.cost ? 'disabled' : ''}>${fmt(def.cost)} · 계약</button>`;
+    } else {
+      badge = '<span class="badge">잠금</span>';
+      action = '<button disabled>이전 단계 먼저</button>';
+    }
+    return `
+    <div class="card ${here ? 'done' : ''}">
+      <div class="card-top"><b>${def.label}</b>${badge}</div>
+      <p>${def.desc}</p>
+      ${action}
+    </div>`;
+  });
+}
 function viewExpand() {
   const rows = [];
   const zoneRow = (id, label, on, desc) => `
@@ -5382,7 +5489,7 @@ function viewExpand() {
       <p>${desc}</p>
       ${on ? '' : `<button data-exp="${id}" ${G.money < EXPANSIONS[id].price ? 'disabled' : ''}>${fmt(EXPANSIONS[id].price)} · 계약</button>`}
     </div>`;
-  rows.push(zoneRow('fashion', '1F 명품관', G.zones.fashion, EXPANSIONS.fashion.desc));
+  rows.push(...f1StageCards());   // MGD-006: 1F 명품관은 1~4단계로 분할 계약(0/10k/15k/10k=35,000원 잠정)
   rows.push(zoneRow('floor2', '2F 패션관', G.zones.floor2, EXPANSIONS.floor2.desc));
   rows.push(zoneRow('floor3', '3F 리빙·가전관', G.zones.floor3, EXPANSIONS.floor3.desc));
   rows.push(zoneRow('floor4', '4F 컬처·키즈관', G.zones.floor4, EXPANSIONS.floor4.desc));
@@ -5681,9 +5788,12 @@ function drawPlan(mode) {
   const hallZ2 = fid === '1F' ? 15 : Math.min(b.z2, 15);
   if (fid !== 'B1') rect(-12.6, 12.6, -14, hallZ2, 'rgba(201,164,92,0.07)', 'rgba(201,164,92,0.28)', fdef.id === '1F' ? null : `${fdef.id} ${fdef.kr}`, fdef.en);
   if (fid === '1F') {
-    rect(-12.6, -3.4, 1.6, 10, G.zones.starter ? 'rgba(201,164,92,0.22)' : 'rgba(80,80,80,0.2)', 'rgba(201,164,92,0.5)', '뷰티 코너', G.zones.starter ? 'LUMIÈRE · BOTANIC · CHANELLA' : '오픈');
-    rect(0.55, 8.3, 1.6, 10, G.zones.fashion ? 'rgba(201,164,92,0.22)' : 'rgba(120,60,60,0.28)', G.zones.fashion ? 'rgba(201,164,92,0.5)' : 'rgba(200,90,90,0.6)', '명품관', G.zones.fashion ? 'OPEN' : '클릭해 확장');
-    if (!G.zones.fashion) planHits.push({ x1: 0.55, x2: 8.3, z1: 1.6, z2: 10, action: 'exp:fashion', tip: '명품관 확장 ' + fmt(35000) });
+    // MGD-006 1F A안 — 구역 표시를 1~4단계 진행도로 표기 (배지 소형: `1F ${_f1u}/4단계`)
+    const _f1u = f1UnlockedStage();
+    rect(-12.6, -3.4, 1.6, 10, _f1u >= 2 ? 'rgba(201,164,92,0.22)' : 'rgba(201,164,92,0.11)', 'rgba(201,164,92,0.5)', '뷰티 코너', `1F ${Math.min(_f1u, 2)}/2단계 · ${_f1u >= 2 ? '오픈' : '2단계 잠금'}`);
+    if (_f1u < 2) planHits.push({ x1: -12.6, x2: -3.4, z1: 1.6, z2: 10, action: 'exp:f1', tip: `1F 2단계 확장 ${fmt(F1_STAGES[1].cost)}` });
+    rect(0.55, 8.3, 1.6, 10, _f1u >= 4 ? 'rgba(201,164,92,0.22)' : 'rgba(120,60,60,0.28)', _f1u >= 4 ? 'rgba(201,164,92,0.5)' : 'rgba(200,90,90,0.6)', '명품관', _f1u >= 4 ? 'OPEN' : `${_f1u >= 3 ? '3단계 오픈 · 4단계 잠금' : '클릭해 확장'}`);
+    if (_f1u < 4) planHits.push({ x1: 0.55, x2: 8.3, z1: 1.6, z2: 10, action: 'exp:f1', tip: `1F ${_f1u + 1}단계 확장 ${fmt(F1_STAGES[_f1u].cost)}` });
     rect(-12.6, 12.6, -14, 0, 'rgba(201,164,92,0.10)', 'rgba(201,164,92,0.3)', '아트리움 라운지', 'OPEN');
     rect(-7.1, -4.1, 12.9, 14.8, G.popup ? 'rgba(200,140,180,0.35)' : 'rgba(110,70,90,0.3)', 'rgba(220,160,200,0.6)', '팝업존', G.popup ? G.popup.kor : '계약 가능');
     planHits.push({ x1: -7.1, x2: -4.1, z1: 12.9, z2: 14.8, action: 'tab:decor', tip: '팝업존 계약' });
@@ -6033,16 +6143,19 @@ function startGame(resume) {
   // P0 추가발견 B: B1 잠금 상태와 zones.food 일치 — 새 게임 일반 모드에서는 B1 계약 전 food 구역을 활성화하지 않는다
   G.zones.floor3 = G.zones.floor4 = G.zones.floor5 = G.zones.b1 = false;
   if (!MASTER) G.zones.food = false;
+  // MGD-006 1F A안: 새 게임 일반 모드는 1단계(55.45㎡·0원)부터 시작, 마스터 확인 모드는 4단계 전체 개방
+  G.f1Stage = MASTER ? 4 : 1; G.f1Legacy = null; G.f1LastTx = null;
   if (MASTER) {
     // 확인 모드에서는 세이브 상태와 무관하게 전 층·전 구역을 열어 둔다
     for (const k of Object.keys(G.floors)) G.floors[k] = true;
     G.zones.floor2 = G.zones.floor3 = G.zones.floor4 = G.zones.floor5 = true;
     G.zones.b1 = G.zones.b2 = true;
-    G.zones.starter = G.zones.fashion = G.zones.food = true;
+    G.zones.starter = G.zones.food = true;
     G.transport.elevator = true;
     G.money = Math.max(G.money, 50000000);
     G.pt = Math.max(G.pt, 999);
   }
+  f1DeriveZones();   // G.zones.fashion = 1F 4단계 완료 여부(파생)
   G.restrooms = {};
   G.seasonForce = null;   // d21: 새 게임은 날짜 기준 계절부터 (마스터 모드에서 버튼으로 전환)
   // Phase C — 새 게임은 타임세일·VIP 보상·특별 장식 해금을 빈 상태로 시작
@@ -6070,6 +6183,7 @@ function startGame(resume) {
   G.closing = false; G.lastCall = false; G.lastCallEmpty = false;
   G.dayElapsed = 0;
   G.quest = newDayQuest(1, null);
+  f1ApplyWorld({ animate: false });   // 1F 가림막·단계 가구·콜라이더를 시작 단계에 맞춘다
   syncFloor2Gate();
   if (MASTER) { for (const k of Object.keys(G.floors)) G.floors[k] = true; }
   syncTower();
@@ -7565,8 +7679,8 @@ function rankRowsHtml(ranked, rank, bonus) {
 }
 
 /* ================= 저장 / 이어하기 ================= */
-const SAVE_KEY_NORMAL = 'mgd_preview_08fc141_grand-dept-save-v1';
-const SAVE_KEY_MASTER = 'mgd_preview_08fc141_grand-dept-save-master-v1';   // 마스터 확인 모드 전용 — 일반 플레이 세이브와 분리
+const SAVE_KEY_NORMAL = 'mgd_preview_1bf41ad_grand-dept-save-v1';
+const SAVE_KEY_MASTER = 'mgd_preview_1bf41ad_grand-dept-save-master-v1';   // 마스터 확인 모드 전용 — 일반 플레이 세이브와 분리
 const saveKey = () => (MASTER ? SAVE_KEY_MASTER : SAVE_KEY_NORMAL);
 function SAVE_VERSION_NUM() { return Econ.SAVE_VERSION; }
 let saveThrottle = 0;
@@ -7648,6 +7762,8 @@ function saveGame(manual) {
     lastDaySummary: G.lastDaySummary || null, dayClosed: G.dayClosed || 0,
     open: G.open, closing: false, lastCall: false, lastCallEmpty: false,
     zones: { ...G.zones }, brands: [...G.brands], parkingCap: G.parkingCap,
+    // MGD-006 1F A안 — 1F 단계 단일 권위 + 어느 구세이브 이관인지(SAVE_VERSION=2 유지, 선택 필드)
+    f1Stage: Math.max(1, Math.min(F1_STAGES.length, Number(G.f1Stage) || 1)), f1Legacy: G.f1Legacy || null,
     floors: { ...G.floors }, restrooms: JSON.parse(JSON.stringify(G.restrooms)),
     transport: { ...G.transport }, loungeLevel: G.loungeLevel,
     decor: [...G.decor], cctv: [...G.cctv], popup: G.popup,
@@ -7837,8 +7953,18 @@ function applySave(d) {
   }
   // P0 추가발견 B: B1 잠금 상태와 zones.food 일치 — B1 계약 전에는 food 구역을 활성화하지 않는다
   const _b1Open = !!(d.floors && d.floors['B1']);
-  G.zones = { starter: true, fashion: !!d.zones?.fashion, food: _b1Open, floor2: !!d.zones?.floor2, floor3: !!d.zones?.floor3, floor4: !!d.zones?.floor4, floor5: !!d.zones?.floor5, b1: !!d.zones?.b1 };
+  G.zones = { starter: true, fashion: false, food: _b1Open, floor2: !!d.zones?.floor2, floor3: !!d.zones?.floor3, floor4: !!d.zones?.floor4, floor5: !!d.zones?.floor5, b1: !!d.zones?.b1 };
   if (d.floors) G.floors = { '1F': true, '2F': !!d.floors['2F'], '3F': !!d.floors['3F'], '4F': !!d.floors['4F'], '5F': !!d.floors['5F'], 'B1': !!d.floors['B1'], 'B2': !!d.floors['B2'] };
+  // ── MGD-006 1F A안: 1F 단계 상태 복원(단일 권위) + 구세이브 이관
+  //   · 새 세이브(f1Stage 필드) → 저장된 단계/legacy 그대로
+  //   · 구세이브 fashion=true(35,000원 결제) → stage4 완료권 무상 인정(추가 청구 0·재구매 0·중복 차감 0)
+  //   · 구세이브 fashion 미보유 → 기존 starter 권리 보존(117.52㎡ 유지, legacy 'starter'·추가 청구 0)
+  {
+    const _f1 = resolveF1SaveState(d);
+    G.f1Stage = _f1.f1Stage; G.f1Legacy = _f1.f1Legacy; G.f1LastTx = null;
+    f1DeriveZones();                     // G.zones.fashion 은 여기서 파생(이중 권위 금지)
+    f1ApplyWorld({ animate: false });    // 1F 가림막·단계 가구·콜라이더를 복원 단계에 맞춘다
+  }
   G.restrooms = {};
   for (const [fid, v] of Object.entries(d.restrooms || {})) G.restrooms[fid] = { ...v };
   for (const def of FLOORS) { restState(def.id); syncRestroom(def.id); }
@@ -8405,7 +8531,7 @@ function startNewGame(name) {
   if (!MASTER && readSave() && !confirm('저장된 매장이 있습니다. 새 게임을 시작하면 저장을 덮어씁니다. 계속할까요?')) return;
   clearSave();
   if (G.started) {
-    try { localStorage.setItem('mgd_preview_08fc141_grand-dept-pending-name', name || ''); } catch (e) {}
+    try { localStorage.setItem('mgd_preview_1bf41ad_grand-dept-pending-name', name || ''); } catch (e) {}
     location.reload();
     return;
   }
@@ -8436,7 +8562,7 @@ function makeRoomCode() {
   for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
   roomCodeValue = out;
   for (const id of ['roomCode', 'roomCode2']) { const el = $(id); if (el) el.textContent = out; }
-  try { localStorage.setItem('mgd_preview_08fc141_grand-dept-room', out); } catch (e) {}
+  try { localStorage.setItem('mgd_preview_1bf41ad_grand-dept-room', out); } catch (e) {}
   toast(`초대 코드 <b>${out}</b> 발급 — 복사해서 친구에게 보내세요`);
   return out;
 }
@@ -9595,7 +9721,7 @@ window.__DEPT__ = {
     try { const raw = localStorage.getItem(key); if (raw) { const d = JSON.parse(raw); v = d.v; dayClosed = d.dayClosed || 0; orders = (d.orders || []).length; holding = d.holding || null; floorBoxes = (d.floorBoxes || []).length; unpaid = d.unpaid ? ((d.unpaid.baskets || []).length + (d.unpaid.belts || []).length) : 0; vip = d.vipShopper || null; hasInv = !!d.inv; stats = d.stats ? { payCount: d.stats.dayPayCount || 0, itemQty: d.stats.dayItemQty || 0, autoCount: d.stats.dayAutoCount || 0 } : null; } } catch (e) {}
     return { key, backupKey: saveBackupKey(), v, hasInv, dayClosed, orders, holding, floorBoxes, unpaid, vip: vip ? { uid: vip.uid, wants: (vip.wants || []).length, bonusPaid: vip.bonusPaid } : null, stats,
       hasBackup: !!localStorage.getItem(saveBackupKey()), hasPrev: !!localStorage.getItem(key + Econ.SAVE_PREV_SUFFIX),
-      keys: Object.keys(localStorage).filter((k) => k.startsWith('mgd_preview_08fc141_grand-dept-save') || k.includes('__mgd_tx_meta')), recovery: lastSaveRecovery };
+      keys: Object.keys(localStorage).filter((k) => k.startsWith('mgd_preview_1bf41ad_grand-dept-save') || k.includes('__mgd_tx_meta')), recovery: lastSaveRecovery };
   },
   /* P0 R3 검수 훅 — 저장 리비전·복구 세대·메타 키 원문 */
   saveMeta() {
@@ -10246,6 +10372,19 @@ window.__DEPT__ = {
   },
   customersPos() { return G.customers.map((c) => ({ x: +c.pos.x.toFixed(2), z: +c.pos.z.toFixed(2), layer: c.layer, state: c.state, vip: c.vip, basket: c.basket.length })); },
   zones() { return { ...G.zones }; },
+  /* MGD-006 1F A안 QA — 단계 상태·가림막/가구 전환·거래·통행 게이트·재고 스냅샷 */
+  f1Stage() {
+    const un = f1UnlockedStage();
+    const next = f1NextStage();
+    return {
+      stage: G.f1Stage, unlocked: un, legacy: G.f1Legacy || null, zonesFashion: !!G.zones.fashion,
+      next, nextCost: (F1_STAGES[next - 1] || {}).cost || 0, lastTx: G.f1LastTx ? { ...G.f1LastTx } : null,
+      layout: W.f1StageInfo ? W.f1StageInfo() : null,
+    };
+  },
+  f1Buy(stage) { const ok = buyF1Stage(stage === undefined ? f1NextStage() : Number(stage)); updateHUD(true); if (G.phase === 'tablet') renderTablet(); return !!ok; },
+  f1Point(x, z) { return { stageAt: f1StageAt(x, z), free: nav.pointFree(0, x, z, 0.26), gate: f1StageGate(x, z, f1UnlockedStage()) }; },
+  invSnapshot() { return inventorySnapshot(); },   // 기존 상품별 수량 추적(매대·창고·박스·발주·장바구니·벨트·overflow) 그대로
   colliderCount() { return W.colliders.filter((c) => c.active).length; },
   plan() { return { hits: planHits.map((h) => ({ ...h })), floor: planFloor }; },
   setPlanFloor(f) { planFloor = FLOOR_BY_ID[String(f).toUpperCase()] ? String(f).toUpperCase() : (Number(f) === 2 ? '2F' : '1F'); if (G.phase === 'tablet') renderTablet(); },

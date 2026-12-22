@@ -330,3 +330,129 @@ export function boothModule(cfg) {
     floor: fl,
   };
 }
+
+/* ==========================================================================================
+   MGD-006 1F A안 — 1~4단계 확장 지오메트리 (2026-12-22 뮤즈 「MGD006 1F A안 좌표·접근표 v2」 권위값)
+   · 단일 좌표 권위: 이 블록의 수치가 store.js(가림막·단계 가구 렌더/콜라이더) · game.js(단계 해금·
+     세이브 이관·동선 게이트) · pathfind.js(NavWorld.inRegion 1F 게이트)의 유일한 출처다.
+   · 보존 자산(무변경): bo_lum(ID·진열 29칸·창고 6칸·brand lumiere), bo_atelier, 기존 1F 고정물.
+   · 단계 비용 0/10,000/15,000/10,000 = 35,000원은 잠정 기준(로컬 QA fixture)이다 —
+     정책 확정 전까지 2F/B1 개방 조건·후반 확장비·3F 자동매출 정책은 현행 유지.
+   ========================================================================================== */
+const F1_S1_ENCL  = { id: 'enclave',  x1: -12.81, x2: -5.65, z1: 4.35,  z2: 11.45 };   // bo_lum 인클레이브
+const F1_S1_ENTR  = { id: 'entrance', x1: -7.35,  x2: -6.15, z1: 11.45, z2: 13.5 };    // 입구 회랑
+const F1_S1_WAIT  = { id: 'wait',     x1: -11.35, x2: -10.30, z1: 11.45, z2: 13.5 };   // 대기 회랑
+const F1_SPLIT_X = 7.0;                                                                  // 3단계(서·중앙) / 4단계(동측) 경계
+
+// 단계 구역(면적표 기준) — 1: 인클레이브+회랑 2, 2: 스타터 코너 나머지(ESC 웰 제외), 3: 명품관 서·중앙, 4: 명품관 동측
+export const F1_STAGE_ZONES = {
+  1: [F1_S1_ENCL, F1_S1_ENTR, F1_S1_WAIT],
+  2: [{ id: 'starter_rest', x1: L.zones.starter.x1, x2: L.zones.starter.x2, z1: L.zones.starter.z1, z2: L.zones.starter.z2 }],
+  3: [{ id: 'fashion_w', x1: L.zones.fashion.x1, x2: F1_SPLIT_X, z1: L.zones.fashion.z1, z2: L.zones.fashion.z2 }],
+  4: [{ id: 'fashion_e', x1: F1_SPLIT_X, x2: L.zones.fashion.x2, z1: L.zones.fashion.z1, z2: L.zones.fashion.z2 }],
+};
+export const F1_STAGE_SPLIT_X = F1_SPLIT_X;
+export const F1_STAGE_ANCHORS = { enclave: F1_S1_ENCL, entrance: F1_S1_ENTR, wait: F1_S1_WAIT };
+
+// 4단계 정의 — cost 는 잠정 기준(총액 35,000원 = 현행 EXPANSIONS.fashion 35,000원과 동일)
+export const F1_STAGES = [
+  { stage: 1, cost: 0, area: 55.4485, areaDoc: 55.45, cumDoc: 55.45,
+    label: '1F 1단계 · LUMIÈRE 인클레이브',
+    desc: 'LUMIÈRE 부티크 인클레이브와 입구·대기 회랑(55.45㎡). 기본 개방 구역입니다.' },
+  { stage: 2, cost: 10000, area: 62.0715, areaDoc: 62.07, cumDoc: 117.52,
+    label: '1F 2단계 · 뷰티 코너 확장',
+    desc: '스타터 코너 나머지(62.07㎡)와 향수·카운터·테스터·쇼케이스·상담 가구 7종. 1단계 가림막을 전부 철거합니다.' },
+  { stage: 3, cost: 15000, area: 70.06, areaDoc: 70.06, cumDoc: 187.58,
+    label: '1F 3단계 · 명품관 서·중앙',
+    desc: '명품관 서·중앙(70.06㎡)과 카운터·계산대 F·테스터·가방 가구 6종. bo_atelier 예약구역은 보존(비활성)됩니다.' },
+  { stage: 4, cost: 10000, area: 47.46, areaDoc: 47.46, cumDoc: 235.04,
+    label: '1F 4단계 · 명품관 동측',
+    desc: '명품관 동측(47.46㎡) 개방 — 가방·쇼케이스·상담 가구 3종과 bo_atelier(명품 브랜드 입점). 3단계 가림막을 철거합니다.' },
+];
+
+/* 가림막(두께 0.08m) — v2 §3 표 9행. until = 이 단계 이상에서 철거(충돌 비활성 + 패널 철거).
+   ※ 비차단 2번 반영: 2단계 해금 시 대기 회랑 측벽·z=13.5 전면(1단계 구간)까지 전부 철거(until: 2).
+   ※ 1단계 서측은 ESC 웰 동측 실벽(기존 콜라이더 x[-13.01,-12.81])이 경계라 별도 가림막 없음. */
+export const F1_STAGE_BARRIERS = [
+  // ── 1단계 가림막 12개 (until 2)
+  { id: 's1-north',   section: '1단계 북측',            until: 2, rect: [-12.81, -5.65, 4.31, 4.39] },
+  { id: 's1-east',    section: '1단계 동측',            until: 2, rect: [-5.69, -5.61, 4.35, 11.45] },
+  { id: 's1-south-a', section: '1단계 남측',            until: 2, rect: [-12.81, -11.35, 11.41, 11.49] },
+  { id: 's1-south-b', section: '1단계 남측',            until: 2, rect: [-10.30, -7.35, 11.41, 11.49] },
+  { id: 's1-south-c', section: '1단계 남측',            until: 2, rect: [-6.15, -5.65, 11.41, 11.49] },
+  { id: 'wait-wall-w', section: '대기 회랑 측벽',       until: 2, rect: [-11.43, -11.35, 11.45, 13.5] },
+  { id: 'wait-wall-e', section: '대기 회랑 측벽',       until: 2, rect: [-10.30, -10.22, 11.45, 13.5] },
+  { id: 'entr-wall-w', section: '입구 회랑 측벽',       until: 2, rect: [-7.43, -7.35, 11.45, 13.5] },
+  { id: 'entr-wall-e', section: '입구 회랑 측벽',       until: 2, rect: [-6.15, -6.07, 11.45, 13.5] },
+  { id: 'front1-a',   section: 'z=13.5 전면(1단계 구간)', until: 2, rect: [-12.81, -11.35, 13.46, 13.54] },
+  { id: 'front1-b',   section: 'z=13.5 전면(1단계 구간)', until: 2, rect: [-10.30, -7.35, 13.46, 13.54] },
+  { id: 'front1-c',   section: 'z=13.5 전면(1단계 구간)', until: 2, rect: [-6.15, -5.65, 13.46, 13.54] },
+  // ── 3단계 가림막 4개 (until 4)
+  { id: 's3-east',    section: '3단계 동측',            until: 4, rect: [6.92, 7.00, 2.2, 13.46] },
+  { id: 'front3-a',   section: 'z=13.5 전면(3단계 구간)', until: 4, rect: [0.8, 4.0, 13.46, 13.54] },
+  { id: 'front3-b',   section: 'z=13.5 전면(3단계 구간)', until: 4, rect: [5.2, 5.9, 13.46, 13.54] },
+  { id: 'front3-c',   section: 'z=13.5 전면(3단계 구간)', until: 4, rect: [7.0, 7.1, 13.46, 13.54] },
+];
+
+/* 단계 가구 16종 — body(본체 AABB, 콜라이더) · access(접근 공간, 비충돌) · staff(계산대F 직원 띠, 비충돌)
+   좌표는 v2 §4 가구 좌표표 그대로. 신규 3D 모델 없이 기존 프리미티브로만 렌더한다. */
+export const F1_STAGE_FURNITURE = [
+  // 2단계 (7종)
+  { id: 'f2_perfume1',  stage: 2, name: '향수1',     kind: 'display',  body: [-11.5, -9.1, 2.5, 2.95],   access: [[-11.5, -9.1, 2.95, 3.85]] },
+  { id: 'f2_perfume2',  stage: 2, name: '향수2',     kind: 'display',  body: [-8.9, -6.5, 2.5, 2.95],    access: [[-8.9, -6.5, 2.95, 3.85]] },
+  { id: 'f2_counter1',  stage: 2, name: '카운터1',   kind: 'counter',  body: [-6.3, -4.8, 2.5, 3.15],    access: [[-6.3, -4.8, 3.15, 4.05]] },
+  { id: 'f2_tester1',   stage: 2, name: '테스터1',   kind: 'tester',   body: [-16.99, -16.09, 5.0, 6.8], access: [[-16.09, -15.19, 5.0, 6.8]] },
+  { id: 'f2_showcase1', stage: 2, name: '쇼케이스1', kind: 'showcase', body: [-12.81, -12.26, 11.65, 12.85], access: [[-12.26, -11.36, 11.65, 12.85]] },
+  { id: 'f2_desk1',     stage: 2, name: '상담1',     kind: 'desk',     body: [-9.9, -8.7, 11.6, 13.2],   access: [[-8.7, -7.8, 11.6, 13.2]] },
+  { id: 'f2_tester2',   stage: 2, name: '테스터2',   kind: 'tester',   body: [-5.55, -4.65, 7.0, 8.8],  access: [[-4.65, -3.75, 7.0, 8.8]] },
+  // 3단계 (6종)
+  { id: 'f3_bag1',      stage: 3, name: '가방1',     kind: 'display',  body: [1.2, 3.6, 2.5, 3.0],      access: [[1.2, 3.6, 3.0, 3.9]] },
+  { id: 'f3_bag2',      stage: 3, name: '가방2',     kind: 'display',  body: [3.8, 6.2, 2.5, 3.0],      access: [[3.8, 6.2, 3.0, 3.9]] },
+  { id: 'f3_tester3',   stage: 3, name: '테스터3',   kind: 'tester',   body: [3.0, 4.8, 5.0, 5.9],      access: [[3.0, 4.8, 4.1, 5.0], [3.0, 4.8, 5.9, 6.8]] },
+  { id: 'f3_counter3',  stage: 3, name: '카운터3',   kind: 'counter',  body: [0.95, 2.45, 5.0, 5.65],   access: [[0.95, 2.45, 5.65, 6.55]] },
+  { id: 'f3_counter2',  stage: 3, name: '카운터2',   kind: 'counter',  body: [1.2, 2.7, 11.0, 11.65],   access: [[1.2, 2.7, 11.65, 12.55]] },
+  { id: 'f3_checkoutF', stage: 3, name: '계산대F',   kind: 'checkout', body: [4.9, 5.7, 10.3, 12.25],   access: [[4.0, 4.9, 10.3, 12.25]], staff: [5.7, 6.6, 10.3, 12.25] },
+  // 4단계 (3종)
+  { id: 'f4_bag3',      stage: 4, name: '가방3',     kind: 'display',  body: [7.4, 9.8, 2.5, 3.0],      access: [[7.4, 9.8, 3.0, 3.9]] },
+  { id: 'f4_showcase2', stage: 4, name: '쇼케이스2', kind: 'showcase', body: [8.0, 9.2, 4.65, 5.2],     access: [[8.0, 9.2, 5.2, 6.1]] },
+  { id: 'f4_desk2',     stage: 4, name: '상담2',     kind: 'desk',     body: [8.8, 10.4, 11.0, 12.2],   access: [[8.8, 10.4, 12.2, 13.1]] },
+];
+
+// 1F 도면의 점 (x,z)가 속한 단계 — 0 = 단계 구역 아님(1F 공용: 남측 홀·중앙 홀·뒤쪽 라운지 등), 1..4 = 해당 단계 구역
+export function f1StageAt(x, z) {
+  const st = L.zones.starter, fs = L.zones.fashion;
+  if (x >= st.x1 && x <= st.x2 && z >= st.z1 && z <= st.z2) {
+    for (const r of F1_STAGE_ZONES[1]) if (x >= r.x1 && x <= r.x2 && z >= r.z1 && z <= r.z2) return 1;
+    return 2;
+  }
+  if (x >= fs.x1 && x <= fs.x2 && z >= fs.z1 && z <= fs.z2) return x < F1_SPLIT_X ? 3 : 4;
+  return 0;
+}
+// 단계 게이트 — 잠긴 단계 구역은 통행 불가(1F 레이어 0 전용)
+export function f1StageGate(x, z, unlockedStage) {
+  const s = f1StageAt(x, z);
+  return s === 0 || s <= unlockedStage;
+}
+
+/* 세이브 → 1F 단계 단일 권위 복원(구세이브 이관 정책)
+   · 신규 세이브(f1Stage 필드 있음): 저장된 단계 + legacy 그대로.
+   · 구세이브 + zones.fashion=true (35,000원 결제) → stage4 완료권 무상 인정(legacy 'fashion', 추가 청구 0).
+   · 구세이브 + fashion 미보유 → 기존 starter 권리 보존(legacy 'starter', unlocked 2 = 117.52㎡ 유지).
+     ※ starter→stage2 매핑은 새 정책으로 확정한 것이 아니라 구세이브 권리 보존 처리다(정책 확정 시 별도 확인). */
+export function f1UnlockedStatus(stage, legacy) {
+  let st = Math.max(1, Math.min(F1_STAGES.length, Math.round(Number(stage)) || 1));
+  if (legacy === 'fashion') st = Math.max(st, 4);
+  else if (legacy === 'starter') st = Math.max(st, 2);
+  return st;
+}
+export function resolveF1SaveState(d) {
+  const hasF1 = !!(d && d.f1Stage != null && Number.isFinite(Number(d.f1Stage)));
+  if (hasF1) {
+    const stage = Math.max(1, Math.min(F1_STAGES.length, Math.round(Number(d.f1Stage))));
+    const legacy = (d.f1Legacy === 'fashion' || d.f1Legacy === 'starter') ? d.f1Legacy : null;
+    return { f1Stage: stage, f1Legacy: legacy, unlocked: f1UnlockedStatus(stage, legacy), source: 'field' };
+  }
+  if (d && d.zones && d.zones.fashion) return { f1Stage: 4, f1Legacy: 'fashion', unlocked: 4, source: 'legacy-fashion' };
+  return { f1Stage: 1, f1Legacy: 'starter', unlocked: 2, source: 'legacy-starter' };
+}
+

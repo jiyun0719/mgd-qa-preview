@@ -33,6 +33,9 @@ export class NavWorld {
     this.colsByLayer = {};   // 층별 활성 콜라이더 목록 — pointFree·스티어링 레이 체크를 가볍게
     this.radius = 0.26;
     this.version = 0;
+    // MGD-006 1F A안 — 1F(layer 0) 단계 게이트(x,z)=>통행 가능 여부. game.js 가 단계 상태로 주입한다.
+    //   null 이면 기존과 동일(게이트 없음). 잠긴 단계 구역은 격자·pointFree·clearDist 모두에서 통행 불가.
+    this.l0Gate = null;
   }
 
   /* ---------- 좌표 ---------- */
@@ -50,6 +53,8 @@ export class NavWorld {
   }
 
   inRegion(ly, x, z) {
+    // MGD-006 1F A안: 1F(layer 0)만 단계 게이트를 먼저 적용 — 잠긴 단계 구역은 통행 불가
+    if (ly === 0 && this.l0Gate && !this.l0Gate(x, z)) return false;
     // 엘리베이터 카 내부(d20) — 서벽에 매립된 카 안까지 걸어 들어갈 수 있게 허용.
     //   카 벽·포켓은 콜라이더가, 닫힌 문은 가동 콜라이더(elevator-door)가 막는다.
     if (INTERIOR_LAYERS.includes(ly)

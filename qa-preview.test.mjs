@@ -1,7 +1,7 @@
 // MGD-012 QA 프리뷰 초기화 단위 테스트 (Node, 의존성 없음)
 // 실행: node qa-preview.test.mjs
 // qa-preview.js 를 모의 window/document/localStorage/sessionStorage 환경에서 실행해
-// 접두사(mgd_preview_1bf41ad_) 키만 삭제되고 비접두사 키는 보존되는지 확인한다.
+// 접두사(mgd_preview_efcf05a_) 키만 삭제되고 비접두사 키는 보존되는지 확인한다.
 import fs from 'node:fs';
 import vm from 'node:vm';
 import path from 'node:path';
@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SRC = fs.readFileSync(path.join(__dirname, 'qa-preview.js'), 'utf8');
-const PREFIX = 'mgd_preview_1bf41ad_';
+const PREFIX = 'mgd_preview_efcf05a_';
 
 function makeStorage(initial) {
   const m = new Map(Object.entries(initial || {}));
@@ -59,14 +59,14 @@ function check(name, cond, detail) {
 // 1) clear() — 접두사 키만 삭제, 비접두사 local/session 키는 보존
 {
   const local = {
-    'mgd_preview_1bf41ad_grand-dept-save-v1': 'preview-save',
-    'mgd_preview_1bf41ad_grand-dept-settings-v1': '{}',
+    'mgd_preview_efcf05a_grand-dept-save-v1': 'preview-save',
+    'mgd_preview_efcf05a_grand-dept-settings-v1': '{}',
     'grand-dept-save-v1': 'live-save',
     'live_probe_do_not_clear_9f3c': 'must-survive',
   };
   const session = {
-    'mgd_preview_1bf41ad_grand-dept-font-reload': '1',
-    'mgd_preview_1bf41ad_invite_code': 'abc',
+    'mgd_preview_efcf05a_grand-dept-font-reload': '1',
+    'mgd_preview_efcf05a_invite_code': 'abc',
     'live_session_probe_9f3c': 'must-survive-session',
     'other_app_session': 'keep',
   };
@@ -83,8 +83,8 @@ function check(name, cond, detail) {
 
 // 2) ?reset=1 로드 시 자동 초기화 — 같은 규칙 적용
 {
-  const local = { 'mgd_preview_1bf41ad_x': '1', 'grand-dept-save-v1': 'live-save' };
-  const session = { 'mgd_preview_1bf41ad_y': '2', 'live_session_probe_9f3c': 'keep' };
+  const local = { 'mgd_preview_efcf05a_x': '1', 'grand-dept-save-v1': 'live-save' };
+  const session = { 'mgd_preview_efcf05a_y': '2', 'live_session_probe_9f3c': 'keep' };
   const env = loadPreview({ local, session, search: '?reset=1' });
   const l = env.localStorage._dump(), s = env.sessionStorage._dump();
   check('T7 reset=1 local prefixed removed', !Object.keys(l).some(k => k.startsWith(PREFIX)), l);

@@ -13,11 +13,11 @@
 // (three.js·DOM 비의존 — 브라우저 없이 단위 검증 가능)
 
 export const SAVE_VERSION = 2;
-export const SAVE_KEY_NORMAL = 'mgd_preview_1bf41ad_grand-dept-save-v1';
-export const SAVE_KEY_MASTER = 'mgd_preview_1bf41ad_grand-dept-save-master-v1';
+export const SAVE_KEY_NORMAL = 'mgd_preview_efcf05a_grand-dept-save-v1';
+export const SAVE_KEY_MASTER = 'mgd_preview_efcf05a_grand-dept-save-master-v1';
 // 구버전(v1) 원본 백업 — 일반/마스터 분리
-export const SAVE_BACKUP_NORMAL = 'mgd_preview_1bf41ad_grand-dept-save-v1-backup-normal';
-export const SAVE_BACKUP_MASTER = 'mgd_preview_1bf41ad_grand-dept-save-v1-backup-master';
+export const SAVE_BACKUP_NORMAL = 'mgd_preview_efcf05a_grand-dept-save-v1-backup-normal';
+export const SAVE_BACKUP_MASTER = 'mgd_preview_efcf05a_grand-dept-save-v1-backup-master';
 // 직전 정상 저장본(손상 복구용) / 손상 원본 보관
 export const SAVE_PREV_SUFFIX = '-prev';
 export const SAVE_CORRUPT_SUFFIX = '-corrupt-';

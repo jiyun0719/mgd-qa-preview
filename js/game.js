@@ -26,7 +26,7 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false
 const HI_RATIO = Math.min(window.devicePixelRatio || 1, 1.5);
 // 모바일·터치 기기는 기본 '중' 화질 (블룸·그림자 부하를 줄여 60fps 확보)
 const IS_MOBILE = (typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches) || Math.min(window.innerWidth, window.innerHeight) < 820;
-const SETTINGS_KEY = 'mgd_preview_1bf41ad_grand-dept-settings-v1';
+const SETTINGS_KEY = 'mgd_preview_efcf05a_grand-dept-settings-v1';
 const settings = { quality: AUTOMATED ? 'low' : (IS_MOBILE ? 'mid' : 'high'), sens: 1, volume: 0.75, muted: false, hudFold: false, lowSpec: false, lang: ((navigator.language || '').toLowerCase().startsWith('ko') ? 'ko' : 'en') };
 try {
   const raw = localStorage.getItem(SETTINGS_KEY);
@@ -146,8 +146,8 @@ if (!FONTS_READY && document.fonts && document.fonts.ready) {
   // 드물게 제한 시간 안에 못 받은 경우: 폰트가 도착하면 세션당 한 번만 새로고침해 텍스처를 다시 굽는다.
   document.fonts.ready.then(() => {
     try {
-      if (!sessionStorage.getItem('mgd_preview_1bf41ad_grand-dept-font-reload')) {
-        sessionStorage.setItem('mgd_preview_1bf41ad_grand-dept-font-reload', '1');
+      if (!sessionStorage.getItem('mgd_preview_efcf05a_grand-dept-font-reload')) {
+        sessionStorage.setItem('mgd_preview_efcf05a_grand-dept-font-reload', '1');
         location.reload();
       }
     } catch (e) {}
@@ -846,7 +846,7 @@ window.addEventListener('keydown', (e) => {
     if (G.phase === 'play') { openSettings(true); return; }
     return;
   }
-  if (G.phase === 'title') { if (code === 'Enter') { e.preventDefault(); startGame(); } return; }
+  if (G.phase === 'title') { if (code === 'Enter') { e.preventDefault(); startNewGame($('storeNameInput').value); } return; }
   if (G.phase === 'modal') { if (code === 'Enter') { e.preventDefault(); nextDay(); } return; }
   if (G.phase !== 'play') return;
   keys.add(code);
@@ -6529,12 +6529,19 @@ function orderNowFromModal() {
   const btn = $('orderNowBtn');
   if (btn) { btn.classList.add('busy'); btn.disabled = true; }
   nextDay();
+  if (G.phase === 'modal') { orderNowBusy = 0; if (btn) { btn.classList.remove('busy'); btn.disabled = false; } return false; }   // P1-4: 저장 실패로 전환이 보류되면 발주 탭을 열지 않는다(재시도 즉시 가능)
   openTablet('order');
   if (btn) { btn.classList.remove('busy'); btn.disabled = false; }
   toast('다음 날 준비 — <b>발주</b> 탭에서 재고를 채우세요', 'info');
   return true;
 }
 function nextDay() {
+  // P1-4: 저장 성공 전 진행 보류 — 다음 날로 넘어가기 전에 저장 가능 여부를 먼저 확인한다.
+  //   일반 모드에서 저장이 실패하면 day·통계를 건드리지 않고 결산 모달을 그대로 둬 다시 시도할 수 있다(진행 유실 0).
+  if (!MASTER && !saveGame(false)) {
+    toast('저장하지 못해 다음 날로 넘어가지 못했습니다 — 브라우저 저장 공간을 확인한 뒤 다시 시도해 주세요 (결산은 그대로 유지됩니다)', 'warn');
+    return false;
+  }
   purgeCustomers();
   const nextQuest = (G.quest && G.quest.next) || null;
   G.day += 1;
@@ -6571,6 +6578,9 @@ function nextDay() {
   const info = seasonInfo(G.day);
   if (G.season !== beforeSeason) toast(`${info.icon} <b>${info.kr}</b>이 시작됐습니다 — 시즌 상품 수요 +42%`, 'ok');
   else toast(`DAY ${G.day} 준비 중 — <b>Tab</b>으로 준비하고 <b>O</b>로 영업 오픈`);
+  const saved = saveGame(false);   // P1-1: day+1·dayClosed 0·phase play 확정 후 즉시 저장 — 저장 전 새로고침 시 DAY 롤백 방지(마스터 모드는 saveGame 내부에서 자동 skip)
+  if (!MASTER && !saved) toast(`DAY ${G.day} 진행을 저장하지 못했습니다 — <b>K</b> 또는 [저장]으로 다시 시도해 주세요 (저장 전 새로고침하면 이전 결산으로 돌아갑니다)`, 'warn');
+  return saved;
 }
 
 /* ================= 영업 오픈 / 마감 ================= */
@@ -6613,7 +6623,7 @@ function openStore() {
   if (G.openRun && G.openRun.state === 'standby') startOpenRunRush();
   else toast('영업 오픈 — 손님이 입장합니다');
   updateHUD(true);
-  markSave();
+  markSaveNow();   // P1-7(R6): 직전 마감·다음 날 저장의 8초 스로틀에 걸려 영업 오픈이 저장되지 않던 문제 — 상태 전이는 즉시 직렬화
 }
 function closeStore() {
   if (G.phase !== 'play' && G.phase !== 'tablet') return;
@@ -7679,8 +7689,8 @@ function rankRowsHtml(ranked, rank, bonus) {
 }
 
 /* ================= 저장 / 이어하기 ================= */
-const SAVE_KEY_NORMAL = 'mgd_preview_1bf41ad_grand-dept-save-v1';
-const SAVE_KEY_MASTER = 'mgd_preview_1bf41ad_grand-dept-save-master-v1';   // 마스터 확인 모드 전용 — 일반 플레이 세이브와 분리
+const SAVE_KEY_NORMAL = 'mgd_preview_efcf05a_grand-dept-save-v1';
+const SAVE_KEY_MASTER = 'mgd_preview_efcf05a_grand-dept-save-master-v1';   // 마스터 확인 모드 전용 — 일반 플레이 세이브와 분리
 const saveKey = () => (MASTER ? SAVE_KEY_MASTER : SAVE_KEY_NORMAL);
 function SAVE_VERSION_NUM() { return Econ.SAVE_VERSION; }
 let saveThrottle = 0;
@@ -7760,7 +7770,7 @@ function saveGame(manual) {
     rep: +(G.rep || 0), rating: +(G.rating || 0), reviews: (G.reviews || []).slice(-60).map((r) => ({ ...r })),
     lastRank: G.lastRank != null ? G.lastRank : null, security: G.security || 0, promo: { ...(G.promo || {}) },
     lastDaySummary: G.lastDaySummary || null, dayClosed: G.dayClosed || 0,
-    open: G.open, closing: false, lastCall: false, lastCallEmpty: false,
+    open: G.open, closing: !!G.closing, lastCall: !!G.lastCall, lastCallEmpty: !!G.lastCallEmpty,
     zones: { ...G.zones }, brands: [...G.brands], parkingCap: G.parkingCap,
     // MGD-006 1F A안 — 1F 단계 단일 권위 + 어느 구세이브 이관인지(SAVE_VERSION=2 유지, 선택 필드)
     f1Stage: Math.max(1, Math.min(F1_STAGES.length, Number(G.f1Stage) || 1)), f1Legacy: G.f1Legacy || null,
@@ -8119,8 +8129,12 @@ function applySave(d) {
     for (const g of G.quest.goals) { const sv = (d.quest.goals || []).find((x) => x.key === g.key); if (sv) g.done = !!sv.done; }
   } else G.quest = newDayQuest(G.day, null);
   // P0-05: 마감 완료한 날을 불러오면 같은 날 재마감(인건비 중복) 불가 — 저장된 결산 모달을 그대로 보여준다
-  G.open = !!d.open && G.dayClosed !== G.day;
-  G.closing = false; G.lastCall = false; G.lastCallEmpty = false;
+  const _sameDay = G.dayClosed === G.day;
+  G.open = !!d.open && !_sameDay && !d.closing && !d.lastCall;
+  G.closing = !!d.closing && !_sameDay;
+  G.lastCall = !!d.lastCall && !_sameDay;
+  G.lastCallEmpty = !!d.lastCallEmpty && G.lastCall;
+  if (G.closing) { G.closeDeadline = 0; G.closeWallAt = performance.now() + 600; }   // P1-2: 복원 직후 stepSim 이 기존 마감 정산(endDay)으로 자연스럽게 이어받는다
   if (G.dayClosed === G.day) {
     G.phase = 'modal';
     if (G.lastDaySummary && $('mReceipt')) {
@@ -8507,7 +8521,12 @@ function closeSettings() {
   if (G.phase === 'title') refreshStartScreen();
 }
 function returnToTitle() {
-  saveGame(false);
+  const saved = saveGame(false);
+  // P1-5: 일반 모드 저장 실패 시 퇴장 전 확인 — 취소하면 현재 화면을 유지해 다시 저장·재시도할 수 있다(quitGame 과 일관)
+  if (!saved && !MASTER) {
+    toast('저장하지 못했습니다 — 이전 저장본은 유지됩니다 (<b>K</b> 또는 [저장]으로 다시 시도)', 'warn');
+    if (!confirm('저장하지 못한 채 타이틀로 나갈까요? 지금 진행한 내용은 사라지고 이전 저장본만 남습니다.')) return;
+  }
   clearFloor();
   G.phase = 'title';
   G.started = false;
@@ -8518,11 +8537,22 @@ function returnToTitle() {
   $('startScreen').classList.remove('hidden');
   if (document.pointerLockElement) document.exitPointerLock();
   refreshStartScreen();
-  toast('저장하고 타이틀로 나왔습니다');
+  // P1-3: 저장 결과를 사실대로 안내 — 성공 토스트는 실제 저장 성공 시에만
+  if (saved) toast('저장하고 타이틀로 나왔습니다');
+  else if (MASTER) toast('마스터 모드는 자동 저장되지 않습니다 — 타이틀로 나왔습니다 (일반 세이브는 변경되지 않음)', 'info');
+  else toast('저장하지 못한 채 타이틀로 나왔습니다 — 이전 저장본은 유지됩니다', 'warn');
 }
 function quitGame() {
-  saveGame(false);
-  toast('저장 완료 — 창을 닫아도 됩니다');
+  if (G.phase === 'title') { setTimeout(() => { try { window.close(); } catch (e) {} }, 250); return; }   // 타이틀에서는 저장할 진행 상태가 없다
+  const saved = saveGame(false);
+  if (saved) {
+    toast('저장 완료 — 창을 닫아도 됩니다');
+  } else if (MASTER) {
+    toast('마스터 모드는 자동 저장되지 않습니다 — 일반 세이브는 변경되지 않습니다', 'info');
+  } else {
+    toast('저장하지 못했습니다 — 이전 저장본은 유지됩니다', 'warn');
+    if (!confirm('저장하지 못한 채 창을 닫을까요? (이전 저장본은 유지됩니다)')) return;
+  }
   setTimeout(() => { try { window.close(); } catch (e) {} }, 250);
 }
 function startNewGame(name) {
@@ -8531,7 +8561,7 @@ function startNewGame(name) {
   if (!MASTER && readSave() && !confirm('저장된 매장이 있습니다. 새 게임을 시작하면 저장을 덮어씁니다. 계속할까요?')) return;
   clearSave();
   if (G.started) {
-    try { localStorage.setItem('mgd_preview_1bf41ad_grand-dept-pending-name', name || ''); } catch (e) {}
+    try { localStorage.setItem('mgd_preview_efcf05a_grand-dept-pending-name', name || ''); } catch (e) {}
     location.reload();
     return;
   }
@@ -8562,7 +8592,7 @@ function makeRoomCode() {
   for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
   roomCodeValue = out;
   for (const id of ['roomCode', 'roomCode2']) { const el = $(id); if (el) el.textContent = out; }
-  try { localStorage.setItem('mgd_preview_1bf41ad_grand-dept-room', out); } catch (e) {}
+  try { localStorage.setItem('mgd_preview_efcf05a_grand-dept-room', out); } catch (e) {}
   toast(`초대 코드 <b>${out}</b> 발급 — 복사해서 친구에게 보내세요`);
   return out;
 }
@@ -9206,8 +9236,8 @@ $('nameSave').addEventListener('click', () => { setStoreName($('nameInput').valu
 document.querySelectorAll('#tabletTabs button').forEach((b) => b.addEventListener('click', () => { tabletTab = b.dataset.tab; renderTablet(); }));
 // HUD 버튼 클릭 바인딩 (키보드 단축키와 동일)
 const HUD_BINDS = {
-  btnOpen: () => openStore(), btnClose: () => closeStore(), btnSave: () => saveGame(true),
-  quickStart: () => { if (G.phase === 'title') { $('startScreen').classList.add('hidden'); $('modePicker') && $('modePicker').classList.add('hidden'); startGame(false); } },
+  btnOpen: () => openStore(), btnClose: () => closeStore(), btnSave: () => saveGame(true), tabSaveBtn: () => saveGame(true),
+  quickStart: () => { if (G.phase === 'title') { $('modePicker') && $('modePicker').classList.add('hidden'); startNewGame($('storeNameInput').value); } },   // P1-6: Enter/startBtn 과 동일한 덮어쓰기 확인 경로
   btnTablet: () => toggleTablet(), btnSale: () => toggleSale(), btnHelp: () => toggleHelp(),
   btnSound: () => toggleSound(), btnLowSpec: () => toggleLowSpec(), closeHelp: () => toggleHelp(), closeTablet: () => closeTablet(),
   tabletClose2: () => closeTablet(), nextDayBtn: () => nextDay(), orderNowBtn: () => orderNowFromModal(), closeSettingsBtn: () => closeSettings(),
@@ -9721,7 +9751,7 @@ window.__DEPT__ = {
     try { const raw = localStorage.getItem(key); if (raw) { const d = JSON.parse(raw); v = d.v; dayClosed = d.dayClosed || 0; orders = (d.orders || []).length; holding = d.holding || null; floorBoxes = (d.floorBoxes || []).length; unpaid = d.unpaid ? ((d.unpaid.baskets || []).length + (d.unpaid.belts || []).length) : 0; vip = d.vipShopper || null; hasInv = !!d.inv; stats = d.stats ? { payCount: d.stats.dayPayCount || 0, itemQty: d.stats.dayItemQty || 0, autoCount: d.stats.dayAutoCount || 0 } : null; } } catch (e) {}
     return { key, backupKey: saveBackupKey(), v, hasInv, dayClosed, orders, holding, floorBoxes, unpaid, vip: vip ? { uid: vip.uid, wants: (vip.wants || []).length, bonusPaid: vip.bonusPaid } : null, stats,
       hasBackup: !!localStorage.getItem(saveBackupKey()), hasPrev: !!localStorage.getItem(key + Econ.SAVE_PREV_SUFFIX),
-      keys: Object.keys(localStorage).filter((k) => k.startsWith('mgd_preview_1bf41ad_grand-dept-save') || k.includes('__mgd_tx_meta')), recovery: lastSaveRecovery };
+      keys: Object.keys(localStorage).filter((k) => k.startsWith('mgd_preview_efcf05a_grand-dept-save') || k.includes('__mgd_tx_meta')), recovery: lastSaveRecovery };
   },
   /* P0 R3 검수 훅 — 저장 리비전·복구 세대·메타 키 원문 */
   saveMeta() {

@@ -372,6 +372,16 @@ button { font-family: inherit; cursor: pointer; }
 .ghost-btn.biz-btn.off { opacity: 0.5; }
 .ghost-btn.on-air { border-color: rgba(143,255,192,0.8); background: rgba(28,70,50,0.55); }
 .ghost-btn.save-flash { border-color: var(--gold-bright); }
+/* MGD-006 안 B: 저장 실패 지속 경고 배너 + 저장 버튼 경고 상태 */
+.save-banner { position: relative; z-index: 50; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  pointer-events: auto; width: fit-content; max-width: 100%; padding: 7px 12px; border-radius: 4px;
+  background: rgba(70,18,14,0.92); border: 1px solid #b4443a; color: #ffd8cc; font-size: 12px; line-height: 1.45;
+  word-break: keep-all; }
+.save-banner.hidden { display: none; }
+.save-banner b { color: #ffe9b8; flex: 0 0 auto; }
+.save-banner .mini-btn { pointer-events: auto; flex: 0 0 auto; }
+#btnSave.save-blocked, #tabSaveBtn.save-blocked { border-color: #b4443a; background: rgba(120,30,26,0.55); color: #ffd8cc; font-weight: 700; }
+#dayModal .save-banner { flex: 0 0 auto; margin: 0 auto 10px; justify-content: center; }
 .hidden { display: none !important; }
 .cta.resume { background: linear-gradient(180deg, #d9bc7d, #b9944c); margin-top: 10px; display: block; width: 100%; }
 .save-info { margin-top: 12px; font-size: 11px; line-height: 1.7; color: var(--ink-dim); text-align: center; }
